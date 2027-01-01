@@ -1,0 +1,100 @@
+/* Alerts with icons */
+.app-alert {
+  display: flex;
+  gap: 0.625rem;
+  align-items: flex-start;
+}
+
+.app-alert__icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  margin-top: 0.15rem;
+  font-size: 1.05rem;
+}
+
+.app-alert__body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.app-alert__body > p:last-child {
+  margin-bottom: 0;
+}
+
+.app-alert__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.625rem;
+}
+
+/* Status badges */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.01em;
+  vertical-align: middle;
+}
+
+/* Single-word machine states (active, closed, invited…) read as labels. */
+.status-badge--word {
+  text-transform: capitalize;
+}
+
+.status-badge__dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.85;
+}
+
+/* Empty & loading states */
+.empty-state {
+  text-align: center;
+  padding: 2.5rem 1.25rem;
+  border: 1px dashed var(--bs-border-color);
+  border-radius: var(--bs-border-radius-lg);
+  color: var(--bs-secondary-color);
+}
+
+.empty-state__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--bs-primary-bg-subtle);
+  color: var(--bs-primary-text-emphasis);
+  font-size: 1.35rem;
+  margin-bottom: 0.75rem;
+}
+
+.empty-state__title {
+  color: var(--bs-body-color);
+  margin-bottom: 0.25rem;
+}
+
+.empty-state__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.loading-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  color: var(--bs-secondary-color);
+  padding: 2rem 1rem;
+}
+
+.loading-state--page {
+  min-height: 60vh;
+}

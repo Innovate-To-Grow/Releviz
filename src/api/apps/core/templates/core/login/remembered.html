@@ -1,0 +1,38 @@
+{% load i18n unfold %}
+
+<form action="{{ request.get_full_path }}" method="post" id="login-form">
+    {% csrf_token %}
+    <input type="hidden" name="mode" value="password">
+    <input type="hidden" name="remembered_admin" value="1">
+
+    <div class="mb-4">
+        <label for="id_password" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            {% translate "Password" %}
+        </label>
+        <input type="password"
+               name="password"
+               id="id_password"
+               placeholder="{% translate 'Password' %}"
+               required
+               autofocus
+               autocomplete="current-password">
+    </div>
+
+    <div class="flex flex-col gap-3">
+        {% component "unfold/components/button.html" with submit=1 variant="primary" class="submit-row w-full" %}
+            {% translate 'Sign In' %}
+        {% endcomponent %}
+    </div>
+</form>
+
+<form action="{{ request.get_full_path }}" method="post" class="login-remembered-code-form">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="remembered_code">
+    {% component "unfold/components/button.html" with submit=1 variant="primary" class="submit-row w-full" %}
+        {% translate "Send verification code instead" %}
+    {% endcomponent %}
+</form>
+
+<div class="login-links" style="justify-content: center;">
+    <a href="{{ different_email_url }}">{% translate "Use a different email" %}</a>
+</div>

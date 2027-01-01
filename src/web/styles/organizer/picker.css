@@ -1,0 +1,118 @@
+/* Other times: the same click-to-pick chips as Recommended times, under a
+   row of days (grouped by week behind the calendar's own stepper). */
+.other-times__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.other-times__stepper .btn {
+  min-height: 2.5rem;
+}
+
+/* A steady width, so the arrows stay put as the weeks change. */
+.other-times__stepper .meeting-calendar__range-label {
+  min-width: 10.5rem;
+  font-size: 0.875rem;
+}
+
+@media (max-width: 575.98px) {
+  .other-times__stepper .meeting-calendar__range-label {
+    min-width: 0;
+  }
+}
+
+/* The first or last group: the arrow stays focusable but reads inactive. */
+.other-times__step--end {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.other-times__format .btn {
+  min-height: 2.5rem;
+}
+
+.day-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+/* A day is named like a calendar column header: weekday over date. */
+.day-chip {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 3.75rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+  background: var(--rv-surface-raised);
+  color: var(--bs-body-color);
+  line-height: 1.15;
+  cursor: pointer;
+}
+
+.day-chip:hover {
+  border-color: var(--bs-primary);
+}
+
+.day-chip:focus-visible {
+  outline: 3px solid var(--bs-primary);
+  outline-offset: 2px;
+}
+
+.day-chip__weekday {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.day-chip__date {
+  color: var(--bs-secondary-color);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The open day: a heavier border as well as the tint, so it does not rely
+   on color alone. */
+.day-chip--active {
+  padding: calc(0.25rem - 1px) calc(0.5rem - 1px);
+  border-width: 2px;
+  border-color: var(--bs-primary);
+  background: var(--bs-primary-bg-subtle);
+  color: var(--bs-primary-text-emphasis);
+}
+
+.day-chip--active .day-chip__date {
+  color: inherit;
+}
+
+/* The day that holds the current pick carries a check. */
+.day-chip__pick {
+  position: absolute;
+  top: -0.4rem;
+  right: -0.4rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 999px;
+  background: var(--bs-primary);
+  color: #fff;
+  font-size: 0.625rem;
+}
+
+@media (forced-colors: active) {
+  .day-chip--active {
+    border-color: Highlight;
+  }
+
+  .day-chip__pick {
+    border: 1px solid CanvasText;
+  }
+}

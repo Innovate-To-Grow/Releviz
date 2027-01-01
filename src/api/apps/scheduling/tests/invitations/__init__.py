@@ -1,1 +1,0 @@
-"""Invitation and reminder tests."""

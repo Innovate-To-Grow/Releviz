@@ -1,0 +1,106 @@
+/* ---------------------------------------------------------------------------
+ * Delivery progress
+ * ------------------------------------------------------------------------- */
+
+.delivery-progress {
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius-lg);
+  background: var(--rv-surface-raised);
+  padding: 0.875rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.delivery-progress__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.delivery-progress__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Participant layout: the person's own editor only */
+.participant-columns {
+  display: grid;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.participant-columns > * {
+  min-width: 0;
+}
+
+/* ---------------------------------------------------------------------------
+ * Time Table (organizer meeting-time calendar + picker, with its steps)
+ * ------------------------------------------------------------------------- */
+
+/* The calendar takes the full width; the Blocked times and Finalize steps
+   stack under it as collapsed disclosures (Recommended times nest in
+   Finalize). */
+.meeting-results {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.time-table__sections {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+/* The section nav is sticky, so a step scrolled into view (Finalize, after
+   a pick) must land below it rather than underneath it. */
+.time-table__section {
+  scroll-margin-top: 4.5rem;
+}
+
+.time-table__summary {
+  padding: 0.75rem 1rem;
+  align-items: flex-start;
+}
+
+.time-table__section-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.time-table__section-hint {
+  display: block;
+  margin-top: 0.125rem;
+  color: var(--bs-secondary-color);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+.time-table__section-content {
+  padding: 0.75rem 1rem 1rem;
+}
+
+/* Recommended times, nested in Finalize: a lighter, tighter frame than the
+   steps it sits in. */
+.time-table__section--nested {
+  background: var(--bs-body-bg);
+}
+
+.time-table__section--nested > .time-table__summary {
+  padding: 0.625rem 0.875rem;
+}
+
+.time-table__section--nested .time-table__section-title {
+  font-size: 0.9375rem;
+}
+
+.time-table__section--nested > .time-table__section-content {
+  padding: 0.75rem 0.875rem 0.875rem;
+}

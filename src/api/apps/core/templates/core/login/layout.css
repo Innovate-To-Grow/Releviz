@@ -1,0 +1,98 @@
+html[x-cloak] { display: block !important; }
+
+.login-box {
+    background-color: var(--md-sys-color-surface-container-lowest, #ffffff);
+    padding: 1.5rem;
+    border-radius: 24px;
+    border: 1px solid var(--md-sys-color-outline-variant, #c4c7ca);
+    box-shadow: var(--md-sys-elevation-1, 0 1px 3px rgba(60, 64, 67, 0.18));
+}
+
+.dark .login-box {
+    background-color: var(--md-sys-color-surface-container, #202124);
+    border-color: var(--md-sys-color-outline-variant, #444746);
+}
+
+.login-logo {
+    width: 56px;
+    height: auto;
+    display: block;
+}
+
+.login-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.login-title-wrap .login-subtitle {
+    display: block;
+    color: var(--md-sys-color-on-surface, #202124);
+    font-size: 1.125rem;
+    line-height: 1.2;
+    margin-bottom: 0.15rem;
+}
+
+.login-title-wrap .login-title {
+    display: block;
+    color: var(--md-sys-color-primary, #305f9d);
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.dark .login-title-wrap .login-subtitle {
+    color: var(--md-sys-color-on-surface, #e8eaed);
+}
+
+.dark .login-title-wrap .login-title {
+    color: var(--md-sys-color-primary, #a8c7fa);
+}
+
+.login-last-admin {
+    margin: 0 0 1rem;
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--md-sys-color-outline-variant, #c4c7ca);
+    border-bottom: 1px solid var(--md-sys-color-outline-variant, #c4c7ca);
+}
+
+.login-last-admin__label {
+    color: var(--md-sys-color-on-surface-variant, #5f6368);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1rem;
+    margin-bottom: 0.25rem;
+}
+
+.login-last-admin__name {
+    color: var(--md-sys-color-on-surface, #202124);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.25rem;
+    overflow-wrap: anywhere;
+}
+
+.login-last-admin__meta {
+    color: var(--md-sys-color-on-surface-variant, #5f6368);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.375rem;
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+    margin-top: 0.125rem;
+    overflow-wrap: anywhere;
+}
+
+.dark .login-last-admin {
+    border-color: var(--md-sys-color-outline-variant, #444746);
+}
+
+.dark .login-last-admin__label, .dark .login-last-admin__meta {
+    color: var(--md-sys-color-on-surface-variant, #c4c7c5);
+}
+
+.dark .login-last-admin__name {
+    color: var(--md-sys-color-on-surface, #e8eaed);
+}

@@ -1,0 +1,119 @@
+input[type="checkbox"].appearance-none.w-8 {
+    appearance: none !important;
+    background-color: var(--md-sys-color-outline-variant) !important;
+    border: 0 !important;
+    border-radius: 9999px !important;
+    box-shadow: none !important;
+    cursor: pointer;
+    display: block;
+    height: 1.25rem;
+    min-width: 2rem;
+    pointer-events: auto;
+    position: relative;
+    transition: background-color 150ms ease;
+    width: 2rem;
+}
+
+input[type="checkbox"].appearance-none.w-8::after {
+    background-color: #ffffff !important;
+    border-radius: 9999px;
+    box-shadow: 0 1px 2px rgba(60, 64, 67, 0.3);
+    content: "";
+    height: 0.75rem;
+    left: 0.25rem;
+    position: absolute;
+    top: 0.25rem;
+    transition: left 150ms ease;
+    width: 0.75rem;
+}
+
+input[type="checkbox"].appearance-none.w-8:checked {
+    background-color: #22c55e !important;
+}
+
+input[type="checkbox"].appearance-none.w-8:checked::after {
+    left: 1rem;
+}
+
+input[type="checkbox"].appearance-none.w-8:focus {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--md-sys-color-primary) 24%, transparent) !important;
+    outline: none !important;
+}
+
+input[type="checkbox"].appearance-none.w-8:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.releviz-md-field {
+    display: block;
+    max-width: 42rem;
+    position: relative;
+    width: 100%;
+}
+
+.releviz-md-field__component {
+    display: none;
+    width: 100%;
+}
+
+.releviz-md-field--enhanced .releviz-md-field__native,
+.releviz-md-field--enhanced > input,
+.releviz-md-field--enhanced > select,
+.releviz-md-field--enhanced > textarea {
+    height: 1px !important;
+    margin: 0 !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    position: absolute !important;
+    width: 1px !important;
+}
+
+.releviz-md-field--enhanced .releviz-md-field__component {
+    display: block;
+}
+
+md-outlined-text-field.releviz-md-field__component,
+md-outlined-select.releviz-md-field__component {
+    --md-outlined-text-field-container-shape: var(--md-sys-shape-corner-medium);
+    --md-outlined-text-field-container-height: 44px;
+    --md-outlined-text-field-caret-color: var(--md-sys-color-primary);
+    --md-outlined-text-field-focus-outline-color: var(--md-sys-color-primary);
+    --md-outlined-text-field-hover-outline-color: var(--md-sys-color-primary);
+    --md-outlined-text-field-input-text-color: var(--md-sys-color-on-surface);
+    --md-outlined-text-field-input-text-font: var(--font-family-primary);
+    --md-outlined-text-field-input-text-size: 0.875rem;
+    --md-outlined-text-field-outline-color: var(--md-sys-color-outline-variant);
+    --md-outlined-text-field-placeholder-text-color: var(--md-sys-color-on-surface-variant);
+    --md-outlined-select-text-field-container-shape: var(--md-sys-shape-corner-medium);
+    --md-outlined-select-text-field-container-height: 44px;
+    --md-outlined-select-text-field-focus-outline-color: var(--md-sys-color-primary);
+    --md-outlined-select-text-field-hover-outline-color: var(--md-sys-color-primary);
+    --md-outlined-select-text-field-input-text-color: var(--md-sys-color-on-surface);
+    --md-outlined-select-text-field-input-text-font: var(--font-family-primary);
+    --md-outlined-select-text-field-input-text-size: 0.875rem;
+    --md-outlined-select-text-field-outline-color: var(--md-sys-color-outline-variant);
+}
+
+md-checkbox.releviz-md-toggle__component,
+md-radio.releviz-md-toggle__component,
+md-switch.releviz-md-toggle__component {
+    --md-checkbox-selected-container-color: var(--md-sys-color-primary);
+    --md-checkbox-selected-icon-color: var(--md-sys-color-on-primary);
+    --md-checkbox-selected-focus-container-color: var(--md-sys-color-primary);
+    --md-checkbox-selected-hover-container-color: var(--md-sys-color-primary);
+    --md-checkbox-unselected-outline-color: var(--md-sys-color-outline);
+    --md-radio-selected-icon-color: var(--md-sys-color-primary);
+    --md-radio-selected-focus-icon-color: var(--md-sys-color-primary);
+    --md-radio-selected-hover-icon-color: var(--md-sys-color-primary);
+    --md-radio-unselected-icon-color: var(--md-sys-color-outline);
+    --md-switch-selected-handle-color: var(--md-sys-color-on-primary);
+    --md-switch-selected-track-color: var(--md-sys-color-primary);
+    --md-switch-unselected-handle-color: var(--md-sys-color-outline);
+    --md-switch-unselected-track-color: var(--md-sys-color-surface-container-highest);
+}
+
+.releviz-md-toggle {
+    display: inline-flex;
+    max-width: max-content;
+}

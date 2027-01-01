@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import Alert from "@/components/ui/Alert";
+import Alert from "@/components/feedback/Alert";
 import AppButton from "@/components/ui/AppButton";
-import AppHeader from "@/components/ui/AppHeader";
+import AppHeader from "@/components/layout/AppHeader";
 import FormField from "@/components/ui/FormField";
 import { LockIcon, SendIcon } from "@/components/ui/icons";
 import { confirmPasswordReset, requestPasswordResetCode } from "@/lib/api/auth";
-import { EMAIL_PATTERN } from "@/lib/email";
-import { navigateTo } from "@/lib/navigation";
+import { EMAIL_PATTERN } from "@/lib/account/email";
+import { navigateTo } from "@/lib/shared/navigation";
 
 export default function RecoverAccountPage() {
   const [step, setStep] = useState("request");

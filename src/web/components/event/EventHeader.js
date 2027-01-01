@@ -3,8 +3,8 @@
 import Link from "next/link";
 import React, { useState } from "react";
 import AppButton from "@/components/ui/AppButton";
-import AccountMenu from "@/components/ui/AccountMenu";
-import BrandLogo from "@/components/ui/BrandLogo";
+import AccountMenu from "@/components/layout/AccountMenu";
+import BrandLogo from "@/components/layout/BrandLogo";
 import { CheckIcon, LinkIcon } from "@/components/ui/icons";
 
 /**

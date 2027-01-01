@@ -14,8 +14,8 @@ from apps.scheduling.models import (
     UserEvent,
     Weight,
 )
+from apps.scheduling.services.roster.errors import RosterImportError
 from apps.scheduling.services.roster_groups import validate_group_name
-from apps.scheduling.services.roster_imports.errors import RosterImportError
 
 
 class ParticipantGroupAdminForm(forms.ModelForm):

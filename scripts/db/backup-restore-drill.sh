@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-root_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-python_bin="${PYTHON_BIN:-$root_dir/.venv/bin/python}"
+root_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+python_bin="${PYTHON_BIN:-$root_dir/src/api/.venv/bin/python}"
 export PGHOST="${PGHOST:-127.0.0.1}"
 export PGPORT="${PGPORT:-5433}"
 export PGUSER="${PGUSER:-releviz}"
@@ -34,24 +34,22 @@ cleanup() {
     PGDATABASE=postgres dropdb --if-exists --force "$restore_database" >/dev/null 2>&1 || true
   fi
 }
-trap cleanup EXIT
 
-(
-  cd "$root_dir"
-  "$python_bin" src/api/manage.py database_manifest \
-    --settings=config.settings.e2e >"$source_manifest"
-)
+manifest_script="$root_dir/scripts/db/database_manifest.py"
+"$python_bin" "$manifest_script" >"$source_manifest"
 
 "$root_dir/scripts/db/postgres-backup.sh" "$backup_path"
 
+# No restore database exists to clean up until the backup has succeeded.
+trap cleanup EXIT
 ALLOW_DATABASE_RESTORE=1 \
   RESTORE_DATABASE="$restore_database" \
   "$root_dir/scripts/db/postgres-restore.sh" "$backup_path"
 
+PGDATABASE="$restore_database" "$python_bin" "$manifest_script" >"$restored_manifest"
+
 (
   cd "$root_dir"
-  DB_NAME="$restore_database" "$python_bin" src/api/manage.py database_manifest \
-    --settings=config.settings.e2e >"$restored_manifest"
   DB_NAME="$restore_database" "$python_bin" src/api/manage.py migrate \
     --check \
     --settings=config.settings.e2e

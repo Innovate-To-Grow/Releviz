@@ -1,33 +1,16 @@
 """Create, edit, expire, and cancel roster import previews."""
 
-import math
-
 from django.db import transaction
 from django.utils import timezone
 
 from apps.scheduling.models import Event, RosterImportBatch, RosterImportRow
+from apps.scheduling.services.import_rows.edits import _apply_row_updates
+from apps.scheduling.services.roster.errors import RosterImportError
+from apps.scheduling.services.roster_imports.expiry import require_preview
+from apps.scheduling.services.roster_imports.normalization import normalize_import_batch
 
-from .errors import RosterImportError
-from .limits import MAX_ROSTER_ROWS, PREVIEW_LIFETIME
-from .mapping import (
-    MAPPING_KEYS,
-    auto_mapping,
-    mapping_index,
-    parse_defaults,
-    parse_included,
-    worksheet_metadata,
-)
-from .normalization import (
-    active_rows,
-    apply_account_rules,
-    apply_duplicate_rules,
-    batch_organizer_addresses,
-    normalize_group_cell,
-    normalize_import_batch,
-    rows_summary,
-    validate_identity_fields,
-    validate_phone,
-)
+from .limits import PREVIEW_LIFETIME
+from .mapping import MAPPING_KEYS, auto_mapping, mapping_index, parse_defaults, worksheet_metadata
 from .parsing import parse_roster_source
 
 
@@ -147,158 +130,4 @@ def update_roster_import(*, batch: RosterImportBatch, data) -> RosterImportBatch
             normalize_import_batch(batch)
         if "rowUpdates" in data:
             _apply_row_updates(batch, data.get("rowUpdates"))
-    return batch
-
-
-def _apply_row_updates(batch: RosterImportBatch, updates) -> None:
-    if not isinstance(updates, list):
-        raise RosterImportError("rowUpdates must be an array.")
-    if len(updates) > MAX_ROSTER_ROWS:
-        raise RosterImportError(f"rowUpdates may contain at most {MAX_ROSTER_ROWS} rows.")
-    identifiers = [str(item.get("id") or "") for item in updates if isinstance(item, dict)]
-    if len(identifiers) != len(updates) or len(set(identifiers)) != len(identifiers):
-        raise RosterImportError("Each rowUpdates entry must have a unique id.")
-    all_rows = active_rows(batch)
-    rows = {str(row.pk): row for row in all_rows if str(row.pk) in set(identifiers)}
-    addresses = batch_organizer_addresses(batch)
-    if len(rows) != len(updates):
-        raise RosterImportError("A rowUpdates id does not belong to this preview.")
-
-    for item in updates:
-        row = rows[str(item["id"])]
-        name = row.name
-        email = row.email
-        phone = row.phone
-        group_name = row.group_name
-        if "name" in item:
-            name = str(item.get("name") or "").strip()
-        if "email" in item:
-            email = str(item.get("email") or "").strip().lower()
-        if "phone" in item:
-            phone = str(item.get("phone") or "").strip()
-        if "group" in item or "groupName" in item:
-            group_name = normalize_group_cell(item.get("group", item.get("groupName")) or "")
-        identity_errors = validate_identity_fields(name, email, group_name, addresses=addresses)
-        identity_errors.extend(validate_phone(phone))
-        row.name = name[:100]
-        row.email = email[:254]
-        row.phone = phone[:32]
-        row.group_name = group_name
-        if "weight" in item:
-            try:
-                weight = float(item.get("weight"))
-            except (TypeError, ValueError) as exc:
-                raise RosterImportError("rowUpdates.weight must be between 0 and 1.") from exc
-            if not math.isfinite(weight) or weight < 0 or weight > 1:
-                raise RosterImportError("rowUpdates.weight must be between 0 and 1.")
-            row.weight = weight
-        if "included" in item:
-            row.included = parse_included(item.get("included"), label="rowUpdates.included")
-        if "selected" in item:
-            row.selected = parse_included(item.get("selected"), label="rowUpdates.selected")
-        row.validation_errors = identity_errors
-        row.duplicate_status = RosterImportRow.DuplicateStatus.UNIQUE
-
-    apply_duplicate_rules(all_rows, addresses)
-    apply_account_rules(all_rows, addresses)
-    if rows_summary(all_rows)["valid"] > MAX_ROSTER_ROWS:
-        raise RosterImportError(
-            f"An import may contain at most {MAX_ROSTER_ROWS} valid participants."
-        )
-    RosterImportRow.objects.bulk_update(
-        all_rows,
-        [
-            "name",
-            "email",
-            "phone",
-            "group_name",
-            "weight",
-            "included",
-            "selected",
-            "validation_errors",
-            "duplicate_status",
-            "updated_at",
-        ],
-    )
-    batch.summary = rows_summary(all_rows)
-    batch.save(update_fields=["summary", "updated_at"])
-
-
-def require_preview(batch: RosterImportBatch) -> None:
-    if batch.status != RosterImportBatch.Status.PREVIEW:
-        raise RosterImportError(
-            f"This import is {batch.status} and can no longer be changed.",
-            status_code=409,
-        )
-    if batch.expires_at <= timezone.now():
-        scrub_batch(batch, RosterImportBatch.Status.EXPIRED)
-        raise RosterImportError("This import preview has expired.", status_code=410)
-
-
-def scrub_batch(batch: RosterImportBatch, status: str, *, summary=None) -> None:
-    batch.rows.all().delete()
-    batch.status = status
-    batch.worksheets = []
-    batch.selected_worksheet = ""
-    batch.column_mapping = {}
-    batch.defaults = {}
-    batch.summary = summary or {}
-    batch.failure_reason = ""
-    batch.save(
-        update_fields=[
-            "status",
-            "worksheets",
-            "selected_worksheet",
-            "column_mapping",
-            "defaults",
-            "summary",
-            "failure_reason",
-            "updated_at",
-        ]
-    )
-
-
-def expire_roster_import_preview(batch: RosterImportBatch) -> bool:
-    """Expire one requested preview without sweeping unrelated organizers' data."""
-
-    with transaction.atomic():
-        batch = RosterImportBatch.objects.select_for_update().get(pk=batch.pk)
-        if batch.status == RosterImportBatch.Status.EXPIRED:
-            return True
-        if batch.status == RosterImportBatch.Status.PREVIEW and batch.expires_at <= timezone.now():
-            scrub_batch(batch, RosterImportBatch.Status.EXPIRED)
-            return True
-    return False
-
-
-def expire_stale_roster_imports(*, limit: int | None = None) -> int:
-    stale_query = (
-        RosterImportBatch.objects.filter(
-            status=RosterImportBatch.Status.PREVIEW,
-            expires_at__lte=timezone.now(),
-        )
-        .order_by("expires_at")
-        .values_list("pk", flat=True)
-    )
-    stale = list(stale_query[:limit] if limit is not None else stale_query)
-    for batch_id in stale:
-        with transaction.atomic():
-            batch = RosterImportBatch.objects.select_for_update().filter(pk=batch_id).first()
-            if (
-                batch is not None
-                and batch.status == RosterImportBatch.Status.PREVIEW
-                and batch.expires_at <= timezone.now()
-            ):
-                scrub_batch(batch, RosterImportBatch.Status.EXPIRED)
-    return len(stale)
-
-
-def cancel_roster_import(batch: RosterImportBatch) -> RosterImportBatch:
-    with transaction.atomic():
-        batch = RosterImportBatch.objects.select_for_update().get(pk=batch.pk)
-        if batch.status == RosterImportBatch.Status.COMMITTED:
-            raise RosterImportError("A committed import cannot be canceled.", status_code=409)
-        if batch.status == RosterImportBatch.Status.CANCELED:
-            return batch
-        scrub_batch(batch, RosterImportBatch.Status.CANCELED)
     return batch

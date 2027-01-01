@@ -1,0 +1,51 @@
+{% load i18n unfold %}
+
+<p class="login-email-hint">
+    {% if hide_email %}
+        <!-- The captured translation is force-escaped before rendering. -->
+        <!-- nosemgrep: python.django.security.audit.xss.template-blocktranslate-no-escape.template-blocktranslate-no-escape -->
+        {% blocktranslate trimmed with name=code_recipient_name asvar code_sent_message %}
+            We sent a 6-digit code to {{ name }}.
+        {% endblocktranslate %}
+        {{ code_sent_message|force_escape }}
+    {% else %}
+        {% translate "We sent a 6-digit code to" %} <strong>{{ email }}</strong>
+    {% endif %}
+</p>
+
+<form action="{{ request.get_full_path }}" method="post" id="login-form">
+    {% csrf_token %}
+
+    <div class="mb-4">
+        <label for="id_code" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            {{ form.code.label }}
+        </label>
+        <input type="text"
+               name="code"
+               id="id_code"
+               class="code-input"
+               maxlength="6"
+               minlength="6"
+               inputmode="numeric"
+               pattern="[0-9]{6}"
+               autocomplete="one-time-code"
+               placeholder="000000"
+               autofocus
+               required>
+    </div>
+
+    <div class="flex flex-col gap-3">
+        {% component "unfold/components/button.html" with submit=1 variant="primary" class="submit-row w-full" %}
+            {% translate 'Verify and sign in' %}
+        {% endcomponent %}
+    </div>
+</form>
+
+<div class="login-links">
+    <a href="{{ different_email_url }}">{% translate "Use a different email" %}</a>
+    <form action="{{ request.get_full_path }}" method="post" class="login-links__form">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="resend">
+        <button type="submit">{% translate "Resend code" %}</button>
+    </form>
+</div>

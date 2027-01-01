@@ -1,0 +1,104 @@
+.meeting-calendar__scroll {
+  position: relative;
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius-lg);
+  background: var(--rv-surface-raised);
+  overflow: auto;
+  max-height: min(72vh, 760px);
+  /* Hand the wheel back to the page at the calendar's top and bottom. */
+  overscroll-behavior: auto;
+  scrollbar-color: var(--bs-border-color) transparent;
+}
+
+.meeting-calendar__canvas {
+  position: relative;
+  min-width: max(
+    100%,
+    calc(var(--rv-cal-time-w) + var(--rv-cal-columns) * var(--rv-cal-col-w))
+  );
+}
+
+.meeting-calendar__grid {
+  font-variant-numeric: tabular-nums;
+}
+
+.meeting-calendar__header,
+.meeting-calendar__row {
+  display: grid;
+}
+
+.meeting-calendar__header {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  height: var(--rv-cal-header-h);
+  background: var(--bs-tertiary-bg);
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+.meeting-calendar__time-header,
+.meeting-calendar__column-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.15;
+  color: var(--bs-secondary-color);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0 0.25rem;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.meeting-calendar__time-header {
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  align-items: flex-end;
+  padding-right: 0.5rem;
+  background: var(--bs-tertiary-bg);
+  border-right: 1px solid var(--bs-border-color);
+}
+
+.meeting-calendar__column-header {
+  border-left: 1px solid var(--bs-border-color);
+}
+
+.meeting-calendar__column-day {
+  color: var(--bs-body-color);
+}
+
+.meeting-calendar__column-date {
+  font-weight: 500;
+}
+
+.meeting-calendar__row-header,
+.meeting-calendar__cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: var(--rv-cal-row-h);
+  min-width: 0;
+}
+
+.meeting-calendar__row-header {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  justify-content: flex-end;
+  gap: 0.2rem;
+  padding-right: 0.5rem;
+  background: var(--bs-tertiary-bg);
+  border-top: 1px solid var(--bs-border-color);
+  border-right: 1px solid var(--bs-border-color);
+  color: var(--bs-secondary-color);
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.meeting-calendar__row-header small {
+  font-size: 0.65rem;
+}

@@ -3,9 +3,9 @@
 import math
 from collections import defaultdict
 
+from apps.scheduling.services.roster.errors import RosterImportError
 from apps.scheduling.services.roster_groups import format_group_cell, parse_group_cell
 
-from .errors import RosterImportError
 from .limits import MAX_COLUMNS
 
 _HEADER_ALIASES = {

@@ -4,11 +4,11 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/components/auth/AuthContext";
 import { destinationAfterAuthentication } from "@/components/auth/ContinueWithEmailPage";
-import Alert from "@/components/ui/Alert";
-import AppHeader from "@/components/ui/AppHeader";
-import LoadingState from "@/components/ui/LoadingState";
+import Alert from "@/components/feedback/Alert";
+import AppHeader from "@/components/layout/AppHeader";
+import LoadingState from "@/components/feedback/LoadingState";
 import { impersonateLogin } from "@/lib/api/auth";
-import { navigateTo } from "@/lib/navigation";
+import { navigateTo } from "@/lib/shared/navigation";
 
 export default function ImpersonateLoginClient() {
   const { loading: authLoading } = useAuth();

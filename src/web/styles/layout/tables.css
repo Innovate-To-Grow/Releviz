@@ -1,0 +1,105 @@
+/* Tables */
+.table-shell {
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius-lg);
+  overflow: hidden;
+}
+
+/* Tables grow with the page instead of scrolling inside it (no max-height):
+   a second vertical scroll bar under the pointer made the page itself hard
+   to scroll. Wide tables still scroll sideways. */
+
+.table-shell .table {
+  margin-bottom: 0;
+}
+
+.table-shell thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--bs-tertiary-bg);
+  color: var(--bs-secondary-color);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.table-shell .table > :not(caption) > * > * {
+  vertical-align: middle;
+}
+
+.table-shell .table tbody th {
+  font-weight: 500;
+}
+
+/* Pagination row */
+.pagination-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  padding-top: 1rem;
+}
+
+.pagination-row__count {
+  color: var(--bs-secondary-color);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Step indicator (roster import) */
+.step-indicator {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  list-style: none;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  counter-reset: step;
+}
+
+.step-indicator__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--bs-secondary-color);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.step-indicator__item::before {
+  counter-increment: step;
+  content: counter(step);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  border: 1px solid var(--bs-border-color);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.step-indicator__item--active {
+  color: var(--bs-primary-text-emphasis);
+}
+
+.step-indicator__item--active::before {
+  background: var(--bs-primary);
+  border-color: var(--bs-primary);
+  color: #fff;
+}
+
+.step-indicator__item--done {
+  color: var(--bs-success-text-emphasis);
+}
+
+.step-indicator__item--done::before {
+  background: var(--bs-success-bg-subtle);
+  border-color: var(--bs-success-border-subtle);
+  content: "\2713";
+}

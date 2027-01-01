@@ -1,13 +1,18 @@
 """Event configuration, lifecycle, and write operations."""
 
-from .codes import generate_event_code
-from .configuration import (
+from apps.scheduling.services.event_settings.configuration import parse_event_configuration
+from apps.scheduling.services.event_settings.fields import (
     CONFIGURATION_FIELDS,
     GEOMETRY_FIELDS,
     RESULT_FIELDS,
-    parse_event_configuration,
 )
-from .errors import EventManagementError
+from apps.scheduling.services.events.deletion import delete_event
+from apps.scheduling.services.events.duplication import duplicate_event
+from apps.scheduling.services.events.mutations import create_event
+from apps.scheduling.services.events.types import EventManagementError
+from apps.scheduling.services.events.update import update_event
+
+from .codes import generate_event_code
 from .lifecycle import (
     LEGAL_TRANSITIONS,
     LifecycleError,
@@ -16,7 +21,6 @@ from .lifecycle import (
     transition_error,
     transition_event,
 )
-from .mutations import create_event, delete_event, duplicate_event, update_event
 from .types import EventDeleteResult, EventDuplicateResult, EventUpdateResult
 
 __all__ = [

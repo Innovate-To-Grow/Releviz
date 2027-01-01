@@ -13,15 +13,14 @@ from django.db import IntegrityError
 from rest_framework import serializers
 
 from apps.authn.models.security import EmailAuthChallenge
-from apps.authn.services import (
+from apps.authn.serializers.auth.credentials import decrypt_password_pair
+from apps.authn.services.account.auth_email import (
     claim_unclaimed_contact_email,
     get_pending_registration_member,
-    issue_email_challenge,
     normalize_email,
     registration_email_conflicts,
 )
-
-from ..helpers import decrypt_password_pair
+from apps.authn.services.email.challenges import issue_email_challenge
 
 Member = get_user_model()
 

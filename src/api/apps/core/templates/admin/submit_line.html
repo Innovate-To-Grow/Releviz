@@ -5,24 +5,32 @@
         <div class="flex flex-col-reverse gap-3 items-center mx-auto lg:flex-row-reverse container lg:h-[64px]">
             {% block submit-row %}
                 {% if show_save %}
-                    <button type="submit" form="{{ opts.model_name }}_form" name="_save" class="bg-primary-600 block border border-transparent cursor-pointer font-medium px-3 py-2 rounded-default text-white w-full lg:w-auto">{% translate 'Save' %}</button>
+                    <button type="submit" form="{{ opts.model_name }}_form" name="_save"
+                            class="bg-primary-600 block border border-transparent cursor-pointer font-medium px-3 py-2 rounded-default text-white w-full lg:w-auto">{% translate 'Save' %}</button>
                 {% endif %}
 
                 {% for action in actions_submit_line %}
-                    <button type="submit" form="{{ opts.model_name }}_form" {% if not action.attrs.name %}name="{{ action.action_name }}"{% endif %} class="border border-base-200 cursor-pointer flex font-medium gap-2 items-center justify-center px-3 py-2 rounded-default transition-all w-full hover:bg-base-50 lg:w-auto dark:border-base-700 dark:hover:text-base-200 dark:hover:bg-base-900" {% include "unfold/helpers/attrs.html" with attrs=action.attrs %}>
+                    <button type="submit" form="{{ opts.model_name }}_form"
+                            {% if not action.attrs.name %}name="{{ action.action_name }}"{% endif %}
+                            class="border border-base-200 cursor-pointer flex font-medium gap-2 items-center justify-center px-3 py-2 rounded-default transition-all w-full hover:bg-base-50 lg:w-auto dark:border-base-700 dark:hover:text-base-200 dark:hover:bg-base-900"
+                            {% include "unfold/helpers/attrs.html" with attrs=action.attrs %}>
                         {% if action.icon %}<span class="material-symbols-outlined">{{ action.icon }}</span>{% endif %}
                         {{ action.description }}
                     </button>
                 {% endfor %}
 
                 {% if show_save_and_continue %}
-                    <button type="submit" form="{{ opts.model_name }}_form" name="_continue" class="border border-base-200 cursor-pointer font-medium px-3 py-2 rounded-default transition-all w-full hover:bg-base-50 lg:block lg:w-auto dark:border-base-700 dark:hover:text-base-200 dark:hover:bg-base-900">
-                        {% if can_change %}{% translate 'Save and continue editing' %}{% else %}{% translate 'Save and view' %}{% endif %}
-                    </button>
+                    {% if can_change %}
+                        {% translate 'Save and continue editing' as submit_label %}
+                    {% else %}
+                        {% translate 'Save and view' as submit_label %}
+                    {% endif %}
+                    {% include "core/fragments/secondary_submit.html" with submit_name="_continue" %}
                 {% endif %}
 
                 {% if show_save_and_add_another %}
-                    <button type="submit" form="{{ opts.model_name }}_form" name="_addanother" class="border border-base-200 cursor-pointer font-medium px-3 py-2 rounded-default transition-all w-full hover:bg-base-50 lg:block lg:w-auto dark:border-base-700 dark:hover:text-base-200 dark:hover:bg-base-900">{% translate 'Save and add another' %}</button>
+                    {% translate 'Save and add another' as submit_label %}
+                    {% include "core/fragments/secondary_submit.html" with submit_name="_addanother" %}
                 {% endif %}
 
                 {% if not is_popup %}
@@ -37,18 +45,21 @@
                 {% endif %}
 
                 {% if show_save_as_new %}
-                    <button type="submit" form="{{ opts.model_name }}_form" name="_saveasnew" class="border border-base-200 cursor-pointer font-medium px-3 py-2 rounded-default transition-all w-full hover:bg-base-50 lg:block lg:w-auto dark:border-base-700 dark:hover:text-base-200 dark:hover:bg-base-900">{% translate 'Save as new' %}</button>
+                    {% translate 'Save as new' as submit_label %}
+                    {% include "core/fragments/secondary_submit.html" with submit_name="_saveasnew" %}
                 {% endif %}
 
                 <div class="flex flex-col gap-3 mr-auto w-full lg:flex-row lg:w-auto lg:items-center">
                     {% if show_close or adminform.model_admin.change_form_show_cancel_button %}
                         {% url opts|admin_urlname:'changelist' as changelist_url %}
-                        <a href="{% add_preserved_filters changelist_url %}" class="border border-base-200 cursor-pointer font-medium px-3 py-2 rounded-default text-center transition-all w-full hover:bg-base-50 lg:block lg:w-auto dark:border-base-700 dark:hover:text-base-200 dark:hover:bg-base-900">{% translate 'Close' %}</a>
+                        <a href="{% add_preserved_filters changelist_url %}"
+                           class="border border-base-200 cursor-pointer font-medium px-3 py-2 rounded-default text-center transition-all w-full hover:bg-base-50 lg:block lg:w-auto dark:border-base-700 dark:hover:text-base-200 dark:hover:bg-base-900">{% translate 'Close' %}</a>
                     {% endif %}
 
                     {% if show_delete_link and original %}
                         {% url opts|admin_urlname:'delete' original.pk|admin_urlquote as delete_url %}
-                        <a href="{% add_preserved_filters delete_url %}" class="bg-red-600 cursor-pointer flex items-center justify-center font-medium h-[38px] ml-auto px-3 py-2 rounded-default text-center text-white w-full lg:w-auto dark:bg-red-500/20 dark:text-red-500">{% translate "Delete" %} {{ opts.verbose_name }}</a>
+                        <a href="{% add_preserved_filters delete_url %}"
+                           class="bg-red-600 cursor-pointer flex items-center justify-center font-medium h-[38px] ml-auto px-3 py-2 rounded-default text-center text-white w-full lg:w-auto dark:bg-red-500/20 dark:text-red-500">{% translate "Delete" %} {{ opts.verbose_name }}</a>
                     {% endif %}
                 </div>
             {% endblock %}
@@ -57,6 +68,6 @@
 </div>
 
 {% if not is_popup %}
-    {% include "admin/includes/submit_line_autosave_style.html" %}
-    {% include "admin/includes/submit_line_autosave_script.html" %}
+    {% include "core/fragments/submit_line_autosave_style.html" %}
+    {% include "core/fragments/submit_line_autosave_script.html" %}
 {% endif %}

@@ -1,0 +1,82 @@
+.text-primary-600,
+.text-primary-700,
+.dark .dark\:text-primary-300 {
+    color: var(--md-sys-color-primary) !important;
+}
+
+.bg-primary-600,
+.bg-primary-500,
+button[type="submit"]:not(#searchbar-submit),
+input[type="submit"],
+.submit-row input,
+.submit-row button {
+    background-color: var(--md-sys-color-primary) !important;
+    color: var(--md-sys-color-on-primary) !important;
+}
+
+.bg-primary-600:hover,
+.bg-primary-500:hover,
+button[type="submit"]:not(#searchbar-submit):hover,
+input[type="submit"]:hover,
+.submit-row input:hover,
+.submit-row button:hover {
+    background-color: color-mix(in srgb, var(--md-sys-color-primary) 88%, #000) !important;
+}
+
+#nav-sidebar,
+#nav-sidebar-apps,
+#nav-sidebar-inner,
+header,
+.breadcrumbs {
+    background-color: var(--md-sys-color-surface-container) !important;
+    border-color: var(--md-sys-color-outline-variant) !important;
+}
+
+#nav-sidebar a:hover,
+#nav-sidebar-apps a:hover,
+#nav-sidebar .active,
+#nav-sidebar-apps .active {
+    background-color: color-mix(in srgb, var(--md-sys-color-primary) 8%, transparent) !important;
+    color: var(--md-sys-color-primary) !important;
+}
+
+#tabs-items {
+    border-radius: var(--md-sys-shape-corner-extra-large) !important;
+    padding: 4px !important;
+    box-shadow: none !important;
+}
+
+#tabs-items > a {
+    border-radius: var(--md-sys-shape-corner-extra-large) !important;
+}
+
+#tabs-items > .active,
+#tabs-items > .active:hover {
+    background-color: var(--md-sys-color-primary-container) !important;
+    color: var(--md-sys-color-on-primary-container) !important;
+}
+
+.material-symbols-outlined {
+    color: currentColor;
+}
+
+#searchbar-submit {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    color: var(--md-sys-color-on-surface-variant) !important;
+    height: auto;
+    padding: 0 !important;
+}
+
+#searchbar-submit:hover {
+    background: transparent !important;
+    color: var(--md-sys-color-primary) !important;
+}
+
+#changelist-search .material-symbols-outlined {
+    display: block;
+    font-size: 18px !important;
+    line-height: 1 !important;
+}

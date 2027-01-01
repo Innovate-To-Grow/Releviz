@@ -5,7 +5,7 @@ weighted availability for in-person and virtual meetings. Releviz then ranks the
 meeting windows and sends calendar invitations for the one the organizer picks. One event supports
 up to 1,000 people and 1,000 time slots.
 
-![Releviz Screenshot](Screenshoot.png)
+![Releviz Screenshot](docs/screenshot.png)
 
 ## How it works
 

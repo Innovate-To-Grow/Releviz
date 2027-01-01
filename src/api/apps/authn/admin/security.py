@@ -1,14 +1,18 @@
-"""
-Security-related admin configuration.
-Includes RSA Keypair management.
-"""
+"""Admin registration for RSA keys and session tokens."""
 
 from django.contrib import admin
 from django.utils.translation import gettext_lazy as _
+from rest_framework_simplejwt.token_blacklist.admin import (
+    BlacklistedTokenAdmin as SimpleJWTBlacklistedTokenAdmin,
+)
+from rest_framework_simplejwt.token_blacklist.admin import (
+    OutstandingTokenAdmin as SimpleJWTOutstandingTokenAdmin,
+)
+from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
+from unfold.admin import ModelAdmin
 
-from apps.core.admin import BaseModelAdmin
-
-from ..models import RSAKeypair
+from apps.authn.models import RSAKeypair
+from apps.core.admin import AppAccessPermissionMixin, BaseModelAdmin
 
 
 @admin.register(RSAKeypair)
@@ -82,3 +86,19 @@ class RSAKeypairAdmin(BaseModelAdmin):
                 keypair.rotate()
                 updated += 1
         self.message_user(request, f"{updated} keypair(s) regenerated.")
+
+
+admin.site.unregister(OutstandingToken)
+admin.site.unregister(BlacklistedToken)
+
+
+@admin.register(OutstandingToken)
+class OutstandingTokenAdmin(SimpleJWTOutstandingTokenAdmin, AppAccessPermissionMixin, ModelAdmin):
+    # Keep Simple JWT's read-only overrides ahead of the administrator permission
+    # defaults, including its GET/HEAD-only change permission.
+    pass
+
+
+@admin.register(BlacklistedToken)
+class BlacklistedTokenAdmin(SimpleJWTBlacklistedTokenAdmin, AppAccessPermissionMixin, ModelAdmin):
+    pass

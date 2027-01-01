@@ -1,0 +1,28 @@
+{% load i18n unfold %}
+
+<form action="{{ request.get_full_path }}" method="post" id="login-form">
+    {% csrf_token %}
+
+    <div class="mb-4">
+        <label for="id_email" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            {{ form.email.label }}
+        </label>
+        <input type="email"
+               name="email"
+               id="id_email"
+               placeholder="{% translate 'Email' %}"
+               autofocus
+               required
+               {% if form.email.value %}value="{{ form.email.value }}"{% endif %}>
+    </div>
+
+    <div class="flex flex-col gap-3">
+        {% component "unfold/components/button.html" with submit=1 variant="primary" class="submit-row w-full" %}
+            {% translate 'Send verification code' %}
+        {% endcomponent %}
+    </div>
+</form>
+
+<div class="login-links" style="justify-content: center;">
+    <a href="{{ password_mode_url }}">{% translate "Sign in with password instead" %}</a>
+</div>

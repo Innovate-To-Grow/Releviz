@@ -3,9 +3,9 @@
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import ContinueWithEmailPage from "@/components/auth/ContinueWithEmailPage";
-import AppHeader from "@/components/ui/AppHeader";
-import LoadingState from "@/components/ui/LoadingState";
-import { safeNextPath } from "@/lib/navigation";
+import AppHeader from "@/components/layout/AppHeader";
+import LoadingState from "@/components/feedback/LoadingState";
+import { safeNextPath } from "@/lib/shared/navigation";
 
 function LoginContent() {
   const searchParams = useSearchParams();

@@ -1,21 +1,16 @@
-def _core_handlers():
-    from apps.core.services.background_jobs import handlers
-
-    return handlers
+from . import handlers
 
 
 def _reject_removed_job(job) -> None:
     """Fail queued work from applications removed from this deployment."""
 
-    from .worker import PermanentJobError
-
-    raise PermanentJobError(
+    raise handlers.PermanentJobError(
         f"Background job kind {job.kind!r} belongs to a removed application and cannot be processed."
     )
 
 
 _HANDLER_LOADERS = {
-    "authn.notification_email": lambda: _core_handlers().send_notification_email_job,
+    "authn.notification_email": lambda: handlers.send_notification_email_job,
 }
 
 _REMOVED_JOB_KINDS = {

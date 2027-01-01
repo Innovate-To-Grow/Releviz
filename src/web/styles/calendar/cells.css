@@ -1,0 +1,112 @@
+.meeting-calendar__cell {
+  /* Tone cells keep their pastel fill in both appearances, so their grid
+     lines and "passed" hatching use a fixed dark tint. */
+  --rv-cal-line: rgba(33, 37, 41, 0.12);
+  --rv-cal-hatch: rgba(33, 37, 41, 0.18);
+  position: relative;
+  color: var(--rv-avail-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-top: 1px solid var(--rv-cal-line);
+  border-left: 1px solid var(--rv-cal-line);
+  cursor: pointer;
+  user-select: none;
+  transition: box-shadow 100ms ease-out;
+}
+
+/* No snapshot yet: cells sit on the raised surface, which is dark in dark
+   mode, so the lines and hatching follow the theme tokens instead. */
+.meeting-calendar__cell--neutral {
+  --rv-cal-line: var(--bs-border-color);
+  --rv-cal-hatch: color-mix(in srgb, var(--bs-body-color) 22%, transparent);
+  background: var(--rv-surface-raised);
+  color: var(--bs-secondary-color);
+}
+
+.meeting-calendar__cell[data-level="busy"]:not(
+    .meeting-calendar__cell--neutral
+  ) {
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0,
+    transparent 4px,
+    var(--rv-avail-hatch) 4px,
+    var(--rv-avail-hatch) 6px
+  );
+}
+
+.meeting-calendar__cell[data-state="tail"],
+.meeting-calendar__cell[data-state="past"],
+.meeting-calendar__cell[data-state="dst"],
+.meeting-calendar__cell[data-state="blocked"],
+.meeting-calendar__cell[data-state="invalid-duration"] {
+  cursor: not-allowed;
+}
+
+/* Unpickable cells are inactive (aria-disabled), so the dimmed figure is
+   exempt from the text-contrast minimum; 0.7 still keeps it above 4:1. */
+.meeting-calendar__cell[data-state="tail"] .meeting-calendar__cell-value,
+.meeting-calendar__cell[data-state="past"] .meeting-calendar__cell-value,
+.meeting-calendar__cell[data-state="dst"] .meeting-calendar__cell-value,
+.meeting-calendar__cell[data-state="blocked"] .meeting-calendar__cell-value {
+  opacity: 0.7;
+}
+
+/* Organizer-blocked slots are neutral (no tone, no figure); open cells whose
+   window merely runs into a block keep their figure. Both sit under the same
+   hatching as passed times. */
+.meeting-calendar__cell[data-state="past"]::after,
+.meeting-calendar__cell[data-state="dst"]::after,
+.meeting-calendar__cell[data-state="blocked"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    45deg,
+    var(--rv-cal-hatch) 0,
+    var(--rv-cal-hatch) 2px,
+    transparent 2px,
+    transparent 8px
+  );
+  pointer-events: none;
+}
+
+.meeting-calendar__cell[data-state="startable"]:hover {
+  box-shadow: inset 0 0 0 2px rgba(13, 110, 253, 0.45);
+}
+
+/* Picking is locked (a finalized meeting): the cells are read only, so they
+   neither invite a click nor answer the pointer. */
+.meeting-calendar--pick-locked .meeting-calendar__cell[data-state] {
+  cursor: default;
+}
+
+.meeting-calendar--pick-locked
+  .meeting-calendar__cell[data-state="startable"]:hover:not(:focus-visible) {
+  box-shadow: none;
+}
+
+.meeting-calendar__cell:focus-visible {
+  outline: 0;
+  box-shadow:
+    inset 0 0 0 3px var(--bs-primary),
+    inset 0 0 0 5px #fff;
+  z-index: 1;
+  border-radius: 0;
+}
+
+.meeting-calendar__cell--empty {
+  background-color: var(--bs-tertiary-bg);
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0,
+    transparent 5px,
+    var(--bs-border-color) 5px,
+    var(--bs-border-color) 6px
+  );
+  cursor: not-allowed;
+}
+
+.meeting-calendar__cell-value {
+  pointer-events: none;
+}

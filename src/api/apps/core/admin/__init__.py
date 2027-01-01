@@ -4,7 +4,7 @@ Core admin utilities and base classes.
 Provides shared functionality for admin interfaces across all apps.
 """
 
-from .common import (
+from apps.core.admin_tools.common import (
     BaseModelAdmin,
     ReadOnlyModelAdmin,
     admin_url,
@@ -14,19 +14,18 @@ from .common import (
     get_field_value,
     truncate_text,
 )
-from .mixins import (
+from apps.core.admin_tools.mixins import (
     AppAccessPermissionMixin,
     ConfirmOnSaveMixin,
     DataExportMixin,
     ExcelExportMixin,
     TimestampedAdminMixin,
 )
-from .registrations import (  # noqa: F401 - register admin
-    BackgroundJobAdmin,
-    LogEntryAdmin,
-    SiteMaintenanceControlAdmin,
-)
-from .service_credentials import AWSCredentialConfigAdmin  # noqa: F401 - register admin
+
+from .background_jobs import BackgroundJobAdmin as BackgroundJobAdmin
+from .log_entry import LogEntryAdmin as LogEntryAdmin
+from .maintenance import SiteMaintenanceControlAdmin as SiteMaintenanceControlAdmin
+from .service_credentials import AWSCredentialConfigAdmin
 
 __all__ = [
     # Base classes

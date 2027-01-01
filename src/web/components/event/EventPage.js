@@ -7,15 +7,15 @@ import dynamic from "next/dynamic";
 import EventContext from "@/components/event/EventContext";
 import EventHeader from "@/components/event/EventHeader";
 import ParticipantView from "@/components/schedule/ParticipantView";
-import AppHeader from "@/components/ui/AppHeader";
-import LoadingState from "@/components/ui/LoadingState";
+import AppHeader from "@/components/layout/AppHeader";
+import LoadingState from "@/components/feedback/LoadingState";
 import { AddIcon } from "@/components/ui/icons";
 import { useAuth } from "@/components/auth/AuthContext";
 import { fetchEvent, markInvitationOpened } from "@/lib/api/events";
-import { navigateTo, replaceUrl } from "@/lib/navigation";
+import { navigateTo, replaceUrl } from "@/lib/shared/navigation";
 
 const OrganizerView = dynamic(
-  () => import("@/components/schedule/OrganizerView"),
+  () => import("@/components/schedule/OrganizerScaleView"),
   {
     ssr: false,
     loading: () => (

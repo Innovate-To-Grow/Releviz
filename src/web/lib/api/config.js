@@ -1,4 +1,4 @@
-import { normalizeAuthUser } from "@/lib/authUser";
+import { normalizeAuthUser } from "@/lib/account/authUser";
 
 const defaultApiBase =
   process.env.NODE_ENV === "production"

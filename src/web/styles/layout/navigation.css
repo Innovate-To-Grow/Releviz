@@ -1,0 +1,157 @@
+/* Sticky in-page navigation (organizer workspace) */
+.section-nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--bs-body-bg);
+  padding: 0.5rem 0;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+.section-nav .nav {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  margin: -0.25rem;
+  -webkit-overflow-scrolling: touch;
+}
+
+.section-nav .nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+  font-weight: 500;
+  padding: 0.5rem 0.75rem;
+}
+
+/* On a phone the three labels alone fill the row, so drop the icons, tighten
+   the padding, and let the links share the row; scrolling is the fallback. */
+@media (max-width: 575.98px) {
+  .section-nav .nav {
+    gap: 0.125rem;
+  }
+
+  .section-nav .nav-item {
+    flex: 1 1 auto;
+  }
+
+  .section-nav .nav-link {
+    justify-content: center;
+    width: 100%;
+    padding-left: 0.375rem;
+    padding-right: 0.375rem;
+  }
+
+  .section-nav .icon-inline {
+    display: none;
+  }
+}
+
+@media (max-width: 359.98px) {
+  .section-nav .nav-link {
+    font-size: 0.9375rem;
+    min-height: 2.5rem;
+  }
+}
+
+/* Key/value stats row */
+.stat-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 1rem;
+  color: var(--bs-secondary-color);
+  font-size: 0.9rem;
+}
+
+.stat-row strong {
+  color: var(--bs-body-color);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Meta rows (dashboard event cards) */
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 1rem;
+  color: var(--bs-secondary-color);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.meta-row > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Utility: make a link look like plain text with an underline on hover */
+.link-plain {
+  color: inherit;
+  text-decoration: none;
+}
+
+.link-plain:hover,
+.link-plain:focus-visible {
+  color: var(--bs-link-hover-color);
+  text-decoration: underline;
+}
+
+/* Prevent long codes / emails from breaking layouts */
+.wrap-anywhere {
+  overflow-wrap: anywhere;
+}
+
+/* Bootstrap's .text-secondary utility uses the raw theme gray (#6c757d), which
+   is 4.44:1 on the page background; route it through the body secondary color
+   so muted copy stays WCAG AA in both appearances. */
+.text-secondary {
+  color: var(--bs-secondary-color) !important;
+}
+
+/* Small utilities Bootstrap does not ship */
+.min-w-0 {
+  min-width: 0;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Event header: keep the title readable and the actions reachable on phones */
+.event-header .navbar {
+  flex-wrap: wrap;
+  row-gap: 0.5rem;
+  padding-top: 0.625rem;
+  padding-bottom: 0.625rem;
+}
+
+.event-header-title {
+  max-width: 100%;
+}
+
+/* At phone widths the copy-link button plus an account menu with a long
+   display name can be wider than the navbar; without wrapping the row
+   overflows and the whole page scrolls horizontally. */
+.event-header-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+@media (max-width: 767.98px) {
+  .event-header .app-header-identity {
+    flex-basis: 100%;
+  }
+
+  .event-header .app-header-divider {
+    display: none;
+  }
+
+  .event-header-actions {
+    margin-left: auto;
+  }
+}

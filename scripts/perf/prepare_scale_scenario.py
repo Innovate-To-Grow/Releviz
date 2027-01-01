@@ -10,19 +10,16 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import stat
 import sys
-from datetime import timedelta
 from pathlib import Path
 
-REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
-BACKEND_ROOT = REPOSITORY_ROOT / "src" / "api"
-sys.path.insert(0, str(BACKEND_ROOT))
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-PARTICIPANT_TOTAL = 1_000
-SLOT_TOTAL = 1_000
-LOCAL_DATABASE_HOSTS = {"", "localhost", "127.0.0.1", "::1"}
+from scripts.perf.database_fixture import create_event, create_roster
+from scripts.perf.runtime import REPOSITORY_ROOT, assert_safe_database, configure_django
+from scripts.perf.scale_data import PARTICIPANT_TOTAL, SLOT_TOTAL
 
 
 def parse_args() -> argparse.Namespace:
@@ -85,84 +82,6 @@ def parse_args() -> argparse.Namespace:
     return args
 
 
-def configure_django(settings_module: str) -> None:
-    os.environ["DJANGO_SETTINGS_MODULE"] = settings_module
-    import django
-
-    django.setup()
-
-
-def assert_safe_database(args: argparse.Namespace) -> dict:
-    from django.db import connection
-
-    connection.ensure_connection()
-    details = connection.settings_dict
-    host = str(details.get("HOST") or "").strip().lower()
-    database_name = str(details.get("NAME") or "")
-    if connection.vendor != "postgresql":
-        raise RuntimeError(
-            f"refusing database vendor {connection.vendor!r}; this scenario requires PostgreSQL"
-        )
-    if host not in LOCAL_DATABASE_HOSTS and not args.allow_remote_database:
-        raise RuntimeError(
-            f"refusing non-loopback PostgreSQL host {host!r}; use --allow-remote-database only "
-            "for an explicitly isolated performance database"
-        )
-    lowered_name = database_name.lower()
-    if not any(marker in lowered_name for marker in ("test", "perf")) and not (
-        args.allow_nonperformance_database_name
-    ):
-        raise RuntimeError(
-            f"refusing database {database_name!r}; its name must contain 'test' or 'perf'"
-        )
-    return {
-        "vendor": connection.vendor,
-        "host": host or "local-socket",
-        "name": database_name,
-    }
-
-
-def member_for_email(email: str, *, first_name: str, last_name: str):
-    from django.contrib.auth import get_user_model
-
-    from apps.authn.models import ContactEmail
-
-    Member = get_user_model()
-    contact = ContactEmail.objects.select_related("member").filter(email_address=email).first()
-    if contact is not None:
-        member = contact.member
-        if member is None:
-            raise RuntimeError(f"contact {email} has no member")
-        changed = []
-        if member.access_level != Member.AccessLevel.FULL:
-            member.access_level = Member.AccessLevel.FULL
-            changed.append("access_level")
-        if not member.is_active:
-            member.is_active = True
-            changed.append("is_active")
-        if changed:
-            member.save(update_fields=changed)
-        if not contact.verified:
-            contact.verified = True
-            contact.save(update_fields=["verified", "updated_at"])
-        return member
-
-    member = Member.objects.create_user(
-        email=email,
-        first_name=first_name,
-        last_name=last_name,
-        access_level=Member.AccessLevel.FULL,
-        is_active=True,
-    )
-    ContactEmail.objects.create(
-        member=member,
-        email_address=email,
-        email_type="primary",
-        verified=True,
-    )
-    return member
-
-
 def access_token_for(member) -> str:
     from apps.authn.services.security import issue_session_refresh_token
 
@@ -171,105 +90,10 @@ def access_token_for(member) -> str:
 
 def create_fixture(args: argparse.Namespace) -> dict:
     from django.db import transaction
-    from django.utils import timezone
-
-    from apps.scheduling.models import (
-        Event,
-        EventResultSnapshot,
-        Participant,
-        UserEvent,
-        Weight,
-    )
-
-    now = timezone.now()
-    first_date = now.date() + timedelta(days=1)
-    specific_dates = [(first_date + timedelta(days=offset)).isoformat() for offset in range(25)]
 
     with transaction.atomic():
-        existing = Event.objects.select_for_update().filter(code=args.event_code).first()
-        if existing is not None:
-            if not args.replace:
-                raise RuntimeError(
-                    f"event {args.event_code} already exists; rerun with --replace to delete only "
-                    "that exact event"
-                )
-            existing.delete()
-
-        organizer_email = f"scale-organizer+{args.event_code.lower()}@releviz.local"
-        organizer = member_for_email(
-            organizer_email,
-            first_name="Scale",
-            last_name="Organizer",
-        )
-        event = Event.objects.create(
-            code=args.event_code,
-            name="Releviz 1000-person performance fixture",
-            start_minutes=9 * 60,
-            end_minutes=19 * 60,
-            slot_minutes=15,
-            spans_next_day=False,
-            days=[],
-            mode="mixed",
-            organizer=organizer,
-            participant_view_permission="realtime",
-            day_selection_type="specific_dates",
-            specific_dates=specific_dates,
-            timezone="UTC",
-            access_mode="invite_only",
-            meeting_duration_minutes=60,
-            status=Event.Status.OPEN,
-            opened_at=now,
-        )
-        UserEvent.objects.get_or_create(member=organizer, event=event, role="organizer")
-
-        members = []
-        for participant_index in range(PARTICIPANT_TOTAL):
-            ordinal = participant_index + 1
-            members.append(
-                member_for_email(
-                    f"scale-{ordinal:04d}+{args.event_code.lower()}@releviz.local",
-                    first_name="Scale",
-                    last_name=f"Participant {ordinal:04d}",
-                )
-            )
-
-        participants = Participant.objects.bulk_create(
-            [
-                Participant(
-                    event=event,
-                    member=member,
-                    participant_name=f"Scale Participant {index + 1:04d}",
-                    availability_inperson=[0.0] * SLOT_TOTAL,
-                    availability_virtual=[0.0] * SLOT_TOTAL,
-                    group_name=f"Group {(index % 20) + 1:02d}",
-                    sort_order=index,
-                )
-                for index, member in enumerate(members)
-            ],
-            batch_size=25,
-        )
-        Weight.objects.bulk_create(
-            [
-                Weight(
-                    event=event,
-                    participant=participant,
-                    weight=0.0 if index % 20 == 0 else ((index % 10) + 1) / 10,
-                    included=True,
-                )
-                for index, participant in enumerate(participants)
-            ],
-            batch_size=250,
-        )
-        UserEvent.objects.bulk_create(
-            [UserEvent(member=member, event=event, role="participant") for member in members],
-            batch_size=250,
-        )
-        EventResultSnapshot.objects.create(
-            event=event,
-            requested_revision=event.results_revision,
-            status=EventResultSnapshot.Status.REFRESHING,
-        )
-
+        event, organizer = create_event(args)
+        members, participants = create_roster(event)
         manifest = {
             "eventCode": event.code,
             "slotCount": SLOT_TOTAL,

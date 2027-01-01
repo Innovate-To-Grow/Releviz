@@ -4,17 +4,13 @@ Aggregates every model so callers can keep importing from
 ``apps.scheduling.models``.
 """
 
-from .events import Event, EventDeletionRecord, EventDuplicationRequest, default_weekdays
+from .event_records import EventDeletionRecord, EventDuplicationRequest
+from .events import Event, default_weekdays
 from .finalization import FinalizationRequest, FinalMeeting
-from .participants import EventInvitation, Participant, ParticipantGroup, UserEvent, Weight
+from .invitations import EventInvitation, TemporaryEventSession
+from .participants import Participant, ParticipantGroup, UserEvent, Weight
 from .results import EventResultInvalidation, EventResultSnapshot, ScheduleEditRecord
-from .roster import (
-    RosterBulkUpdateReceipt,
-    RosterImportBatch,
-    RosterImportReceipt,
-    RosterImportRow,
-)
-from .temporary_access import TemporaryEventSession
+from .roster import RosterBulkUpdateReceipt, RosterImportBatch, RosterImportReceipt, RosterImportRow
 
 __all__ = [
     # Events

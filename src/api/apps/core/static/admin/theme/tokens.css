@@ -1,0 +1,118 @@
+html[x-cloak] {
+    display: block !important;
+}
+
+:root {
+    color-scheme: light;
+
+    --md-ref-palette-primary-10: #001b3c;
+    --md-ref-palette-primary-20: #003061;
+    --md-ref-palette-primary-30: #0f4784;
+    --md-ref-palette-primary-40: #305f9d;
+    --md-ref-palette-primary-50: #4c78b8;
+    --md-ref-palette-primary-60: #6792d4;
+    --md-ref-palette-primary-70: #82adf0;
+    --md-ref-palette-primary-80: #a7c8ff;
+    --md-ref-palette-primary-90: #d5e3ff;
+    --md-ref-palette-primary-95: #ebf1ff;
+    --md-ref-palette-primary-99: #fdfbff;
+
+    --md-ref-palette-neutral-10: #1c1b1c;
+    --md-ref-palette-neutral-20: #313030;
+    --md-ref-palette-neutral-30: #474647;
+    --md-ref-palette-neutral-40: #5f5e5e;
+    --md-ref-palette-neutral-50: #787777;
+    --md-ref-palette-neutral-60: #929090;
+    --md-ref-palette-neutral-80: #c8c6c6;
+    --md-ref-palette-neutral-90: #e5e2e2;
+    --md-ref-palette-neutral-95: #f3f0f0;
+    --md-ref-palette-neutral-98: #fcf9f8;
+
+    --md-ref-palette-neutral-variant-30: #44474a;
+    --md-ref-palette-neutral-variant-50: #74777b;
+    --md-ref-palette-neutral-variant-80: #c4c7ca;
+    --md-ref-palette-neutral-variant-90: #e1e2e6;
+    --md-ref-palette-neutral-variant-95: #eff1f4;
+
+    --md-sys-color-primary: #305f9d;
+    --md-sys-color-on-primary: #ffffff;
+    --md-sys-color-primary-container: #d5e3ff;
+    --md-sys-color-on-primary-container: #001b3c;
+    --md-sys-color-secondary: #595f65;
+    --md-sys-color-on-secondary: #ffffff;
+    --md-sys-color-surface: #fffbfb;
+    --md-sys-color-surface-container-lowest: #ffffff;
+    --md-sys-color-surface-container-low: #fcf9f8;
+    --md-sys-color-surface-container: #f6f3f3;
+    --md-sys-color-surface-container-high: #f0eded;
+    --md-sys-color-surface-container-highest: #eae7e7;
+    --md-sys-color-on-surface: #202124;
+    --md-sys-color-on-surface-variant: #5f6368;
+    --md-sys-color-outline: #74777b;
+    --md-sys-color-outline-variant: #c4c7ca;
+    --md-sys-color-error: #ba1a1a;
+    --md-sys-color-error-container: #ffdad6;
+
+    --md-sys-shape-corner-extra-small: 4px;
+    --md-sys-shape-corner-small: 8px;
+    --md-sys-shape-corner-medium: 12px;
+    --md-sys-shape-corner-large: 16px;
+    --md-sys-shape-corner-extra-large: 28px;
+
+    --md-sys-elevation-1: 0 1px 2px rgba(60, 64, 67, 0.3), 0 1px 3px 1px rgba(60, 64, 67, 0.15);
+    --md-sys-elevation-2: 0 1px 2px rgba(60, 64, 67, 0.3), 0 2px 6px 2px rgba(60, 64, 67, 0.15);
+    --md-sys-state-hover-opacity: 0.08;
+    --md-sys-state-focus-opacity: 0.12;
+
+    --si-agent-accent-color: #8ab4f8;
+    --si-agent-link-color: #305f9d;
+    --si-agent-chat-user-bg: #d5e3ff;
+    --si-agent-chat-bot-bg: #f3f0f0;
+    --si-agent-chat-input-bg: #f3f0f0;
+
+    --font-family-primary: "Google Sans", "Roboto", "Helvetica Neue", Arial, sans-serif;
+    --border-radius: var(--md-sys-shape-corner-medium);
+
+    --color-primary-50: #f9f9ff;
+    --color-primary-100: #ebf1ff;
+    --color-primary-200: #d5e3ff;
+    --color-primary-300: #a7c8ff;
+    --color-primary-400: #82adf0;
+    --color-primary-500: #6792d4;
+    --color-primary-600: #305f9d;
+    --color-primary-700: #0f4784;
+    --color-primary-800: #003061;
+    --color-primary-900: #001b3c;
+    --color-primary-950: #001026;
+}
+
+.dark,
+html.dark,
+html.dark-theme {
+    color-scheme: dark;
+
+    --md-sys-color-primary: #a8c7fa;
+    --md-sys-color-on-primary: #202124;
+    --md-sys-color-primary-container: #003061;
+    --md-sys-color-on-primary-container: #d5e3ff;
+    --md-sys-color-secondary: #c1c7cd;
+    --md-sys-color-on-secondary: #1c1b1c;
+    --md-sys-color-surface: #131314;
+    --md-sys-color-surface-container-lowest: #0e0e0e;
+    --md-sys-color-surface-container-low: #1b1b1b;
+    --md-sys-color-surface-container: #202124;
+    --md-sys-color-surface-container-high: #2b2b2f;
+    --md-sys-color-surface-container-highest: #303030;
+    --md-sys-color-on-surface: #e8eaed;
+    --md-sys-color-on-surface-variant: #c4c7c5;
+    --md-sys-color-outline: #8e918f;
+    --md-sys-color-outline-variant: #444746;
+    --md-sys-color-error: #ffb4ab;
+    --md-sys-color-error-container: #690005;
+
+    --si-agent-accent-color: #8ab4f8;
+    --si-agent-link-color: #aecbfa;
+    --si-agent-chat-user-bg: #1a1a1a;
+    --si-agent-chat-bot-bg: #303030;
+    --si-agent-chat-input-bg: #1a1a1a;
+}

@@ -1,16 +1,16 @@
 """Subject, text, and HTML bodies for invitation and reminder emails."""
 
-from apps.mail.email_templates import render_branded_email
+from apps.mail.messages.email_templates import render_branded_email
 from apps.mail.services import EmailAttachment
 from apps.scheduling.models import Event, EventInvitation
-from apps.scheduling.services.email_formatting import (
+from apps.scheduling.services.messages.formatting import (
     format_email_datetime,
     local_datetime,
     nowrap_times,
     zone_label,
     zone_suffix,
 )
-from apps.scheduling.services.ics import response_deadline_ics
+from apps.scheduling.services.messages.ics import response_deadline_ics
 
 from .links import invitation_link
 

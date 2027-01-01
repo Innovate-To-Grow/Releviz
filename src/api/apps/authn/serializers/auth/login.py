@@ -4,9 +4,8 @@ Login serializer for user authentication.
 
 from rest_framework import serializers
 
-from apps.authn.services import resolve_login_identifier
-
-from ..helpers import decrypt_field
+from apps.authn.serializers.auth.credentials import decrypt_field
+from apps.authn.services.account.auth_email import resolve_login_identifier
 
 
 class LoginSerializer(serializers.Serializer):

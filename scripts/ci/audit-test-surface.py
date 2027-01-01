@@ -14,6 +14,7 @@ AUDITED_SUFFIXES = {
     ".ico",
     ".md",
     ".png",
+    ".scss",
     ".sh",
     ".svg",
     ".tf",
@@ -39,23 +40,27 @@ AUDITED_NAMES = {
     "pyproject.toml",
 }
 REFERENCE_FILES = [
-    "src/api/apps/core/tests/test_admin_theme.py",
-    "src/api/apps/core/tests/test_repository_surface.py",
-    "src/e2e/repository-surface.spec.js",
+    "src/api/apps/core/tests/admin_site/test_theme.py",
+    "src/e2e/checks/repository-surface.spec.js",
+    "src/e2e/checks/deployment-assets.js",
+    "src/e2e/checks/backend-assets.js",
+    "src/e2e/checks/web-assets.js",
 ]
 LOCAL_ONLY_FILES = {"agents/AGENTS.md"}
 
 
 def tracked_files() -> list[str]:
-    output = subprocess.check_output(["git", "ls-files"], cwd=ROOT, text=True)
-    untracked = subprocess.check_output(
-        ["git", "ls-files", "--others", "--exclude-standard"], cwd=ROOT, text=True
+    # Inspect the working tree, including both sides of an unstaged move.
+    output = subprocess.check_output(
+        ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
+        cwd=ROOT,
+        text=True,
     )
     return sorted(
         {
-            line
-            for line in [*output.splitlines(), *untracked.splitlines()]
-            if line and line not in LOCAL_ONLY_FILES
+            name
+            for name in output.split("\0")
+            if name and name not in LOCAL_ONLY_FILES and (ROOT / name).is_file()
         }
     )
 
@@ -79,7 +84,11 @@ def should_audit(path: str) -> bool:
         )
     ):
         return False
-    return suffix in AUDITED_SUFFIXES or name in AUDITED_NAMES
+    return (
+        suffix in AUDITED_SUFFIXES
+        or name in AUDITED_NAMES
+        or path.endswith((".tftest.hcl", ".tfmock.hcl"))
+    )
 
 
 def main() -> int:

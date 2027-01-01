@@ -51,6 +51,24 @@ python src/api/manage.py dispatch_email_jobs --watch --limit=1000 \
 Set `PRINT_EMAILS_TO_TERMINAL=1` to print outgoing email to the server terminal instead of sending
 it.
 
+## Where to make changes
+
+- In `src/api/apps`, the authentication and scheduling apps expose their URL handlers through
+  `views.py`. The handlers live in `endpoints/` by feature. Keep business rules in `services/`
+  and import them from the module that owns them. Import Django models from the app's
+  `models` package so callers do not depend on the location of a model definition.
+- In `src/web`, keep routes in `app/`, React components and hooks in `components/`, and shared
+  data transformations in `lib/`. For example, the calendar draws its grid in
+  `components/meetingCalendar/` and calculates time windows in `lib/calendar/`.
+- Group browser journeys under `src/e2e` by workflow. Register new resources in the matching
+  manifest under `src/e2e/checks/` and run `npm run test:audit`.
+
+Keep a directory of subdirectories free of files. Give each leaf directory up to eight
+related files and each source file up to 200 lines, including comments and blank lines.
+The [layout tests](../scripts/ci/tests/repository/test_layout.py) check tracked files and
+unignored additions. They document the exceptions for tool entry points, configuration,
+migrations, and lock files.
+
 ## Backend dependencies
 
 Dependency intent lives in `src/api/requirements/*.in`. After changing those files, run
@@ -67,8 +85,14 @@ npm --workspace=releviz-api run test
 npm --workspace=releviz-web run test
 npm --workspace=releviz-web run build
 npm --workspace=releviz-web run build:amplify
-npm run quality-gate               # all of the above
+npm run test:audit
+python -m unittest discover -s scripts/ci/tests
+npm run quality-gate
 ```
+
+The quality gate runs lint, format checks, coverage, both frontend builds, the resource
+audit, PostgreSQL integration tests, and all three browser projects. Run the CI helper
+tests separately to check the directory layout, test planners, and deployment scripts.
 
 The scale tools in `scripts/perf` import from `src/api`, so run them with the backend virtualenv
 active, for example `python scripts/perf/benchmark_aggregation.py`. The database and HTTP scenarios

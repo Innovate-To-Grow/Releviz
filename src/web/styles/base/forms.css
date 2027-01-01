@@ -1,0 +1,151 @@
+/* Disclosure (details/summary) */
+.disclosure {
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius-lg);
+  background: var(--rv-surface-raised);
+}
+
+.disclosure > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.875rem 1.25rem;
+  border-radius: var(--bs-border-radius-lg);
+}
+
+.disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.disclosure > summary:hover {
+  background: var(--bs-tertiary-bg);
+}
+
+.disclosure[open] > summary {
+  border-bottom: 1px solid var(--bs-border-color);
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.disclosure__summary-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.disclosure__summary-copy > * {
+  margin: 0;
+}
+
+.disclosure__summary-copy p {
+  color: var(--bs-secondary-color);
+  font-size: 0.9rem;
+}
+
+.disclosure__chevron {
+  flex: 0 0 auto;
+  display: inline-flex;
+  color: var(--bs-secondary-color);
+  transition: transform 150ms ease;
+}
+
+/* Only the disclosure's own chevron: a closed one nested inside an open one
+   keeps pointing down. */
+.disclosure[open] > summary .disclosure__chevron {
+  transform: rotate(180deg);
+}
+
+.disclosure__content {
+  padding: 1.25rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .disclosure__chevron {
+    transition: none;
+  }
+}
+
+/* Toggle chips (day-of-week / meeting type selectors) */
+.chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.chip-toggle {
+  min-height: 2.5rem;
+}
+
+/* Section index badge used in multi-step forms */
+.section-index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--bs-primary-bg-subtle);
+  color: var(--bs-primary-text-emphasis);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  flex: 0 0 auto;
+}
+
+/* Form section layout: copy column + fields column on wide screens */
+.form-section {
+  display: grid;
+  gap: 1rem 2rem;
+  padding: 1.5rem 0;
+  border-top: 1px solid var(--bs-border-color);
+}
+
+.form-section:first-of-type {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.form-section__copy {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+
+.form-section__copy h2,
+.form-section__copy h3,
+.form-section__copy h5,
+.form-section__copy h6 {
+  margin-bottom: 0.25rem;
+}
+
+.form-section__copy p {
+  color: var(--bs-secondary-color);
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.form-section__fields {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+@media (min-width: 992px) {
+  .form-section {
+    grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
+  }
+}
+
+/* Two-column form rows */
+.form-row-2 {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 576px) {
+  .form-row-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

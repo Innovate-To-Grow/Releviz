@@ -12,98 +12,31 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 import os
 import statistics
 import sys
 import time
-from dataclasses import dataclass, field
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime
 from pathlib import Path
 
-REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
-BACKEND_ROOT = REPOSITORY_ROOT / "src" / "api"
-sys.path.insert(0, str(BACKEND_ROOT))
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.test")
-import django  # noqa: E402
-
-django.setup()
-
-from apps.scheduling.services.results import build_ranked_recommendations  # noqa: E402
-from apps.scheduling.services.slots import build_event_slot_groups  # noqa: E402
-
-PARTICIPANT_TOTAL = 1_000
-DATE_TOTAL = 25
-SLOTS_PER_DATE = 40
-SLOT_TOTAL = DATE_TOTAL * SLOTS_PER_DATE
-CHANNELS = ("inperson", "virtual")
-
-
-@dataclass
-class BenchmarkEvent:
-    code: str = "PERF1000"
-    mode: str = "mixed"
-    timezone: str = "UTC"
-    day_selection_type: str = "specific_dates"
-    slot_minutes: int = 15
-    meeting_duration_minutes: int = 60
-    start_minutes: int = 9 * 60
-    end_minutes: int = 19 * 60
-    spans_next_day: bool = False
-    days: list[int] = field(default_factory=list)
-    specific_dates: list[str] = field(default_factory=list)
-
-
-def percentile(values: list[float], percentile_value: float) -> float:
-    """Return a nearest-rank percentile suitable for an acceptance gate."""
-
-    ordered = sorted(values)
-    rank = max(1, math.ceil((percentile_value / 100) * len(ordered)))
-    return ordered[rank - 1]
-
-
-def benchmark_event() -> BenchmarkEvent:
-    first_date = date.today() + timedelta(days=1)
-    dates = [(first_date + timedelta(days=offset)).isoformat() for offset in range(DATE_TOTAL)]
-    return BenchmarkEvent(specific_dates=dates)
-
-
-def participant_availability(participant_index: int, channel_index: int) -> list[float]:
-    """Produce deterministic, varied 0/.25/.5/.75/1 scores."""
-
-    return [
-        ((participant_index * 17 + slot_index * 13 + channel_index * 7) % 5) / 4
-        for slot_index in range(SLOT_TOTAL)
-    ]
-
-
-def fixture() -> tuple[BenchmarkEvent, dict]:
-    event = benchmark_event()
-    groups = build_event_slot_groups(event)
-    actual_slot_total = sum(len(group.slots) for group in groups)
-    if actual_slot_total != SLOT_TOTAL:
-        raise RuntimeError(f"expected {SLOT_TOTAL} slots, built {actual_slot_total}")
-
-    counted = []
-    for participant_index in range(PARTICIPANT_TOTAL):
-        # Include zero-weight responses in the unweighted score while excluding
-        # their influence from the weighted score, matching production behavior.
-        weight = 0.0 if participant_index % 20 == 0 else ((participant_index % 10) + 1) / 10
-        counted.append(
-            {
-                "availability": {
-                    channel: participant_availability(participant_index, channel_index)
-                    for channel_index, channel in enumerate(CHANNELS)
-                },
-                "weight": weight,
-            }
-        )
-    return event, {"counted": counted, "unanswered": [], "excluded": []}
+from scripts.perf.runtime import configure_django
+from scripts.perf.scale_data import (
+    CHANNELS,
+    PARTICIPANT_TOTAL,
+    SLOT_TOTAL,
+    BenchmarkEvent,
+    fixture,
+    percentile,
+)
 
 
 def calculate(event: BenchmarkEvent, classified: dict) -> dict:
     """Run the production-equivalent aggregate pass and production ranking."""
+
+    from apps.scheduling.services.results import build_ranked_recommendations
 
     counted = classified["counted"]
     unweighted_totals = {channel: [0.0] * SLOT_TOTAL for channel in CHANNELS}
@@ -168,6 +101,7 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> int:
     args = parse_args()
+    configure_django(os.environ.get("DJANGO_SETTINGS_MODULE", "config.settings.test"))
     fixture_started = time.perf_counter()
     event, classified = fixture()
     fixture_seconds = time.perf_counter() - fixture_started

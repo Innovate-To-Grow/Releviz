@@ -1,0 +1,99 @@
+/* While a picker in Finalize is open (Recommended or Other times), the
+   grid takes only what the screen can spare, leaving about 16rem for the
+   lists, and the calendar stays pinned under the section nav while the
+   lists are in view (scrolled past them, it goes with the page), so what
+   is pointed at or chosen there shows on it. The page's scroll-padding
+   (the pinned height, measured) keeps focus and scrolling clear of it. */
+@media (min-width: 768px) and (min-height: 560px) {
+  /* The same box pinned or not, so nothing below moves as it pins. */
+  .meeting-results--picking > .meeting-calendar {
+    padding-block: 0.5rem;
+    background: var(--rv-surface-raised);
+  }
+
+  .meeting-results--picking .meeting-calendar__scroll {
+    max-height: clamp(10rem, 100vh - 28rem, 26rem);
+  }
+
+  /* Pinned under the nav; the end of the lists pushes it up and out. */
+  .meeting-results--pinned > .meeting-calendar {
+    position: sticky;
+    top: var(--rv-pinned-top, 3.75rem);
+    z-index: 4;
+    box-shadow: 0 12px 12px -14px rgba(33, 37, 41, 0.45);
+  }
+
+  /* Focus and scrolling into view land clear of the pinned calendar: only
+     the controls that can pass under it, so page anchors and the
+     calendar's own controls are unaffected. */
+  .meeting-results--pinned
+    > .time-table__sections
+    :is(summary, button, a, input, select, textarea, [tabindex]) {
+    scroll-margin-top: calc(
+      3.75rem + var(--rv-pinned-calendar-h, 0px) + 0.5rem
+    );
+  }
+}
+
+/* Blocked-times tools: a bar right under the calendar that stays pinned to
+   the bottom of the screen while the calendar above it is taller than the
+   viewport (the same treatment as the Participants selection bar,
+   .participants-selection-bar in participants.css). */
+.time-table__paint-bar {
+  position: sticky;
+  bottom: 0.75rem;
+  z-index: 5;
+  padding: 0.625rem 1rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius-lg);
+  background: var(--rv-surface-raised);
+  box-shadow: var(--bs-box-shadow-sm);
+}
+
+.blocked-slots-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  min-width: 0;
+}
+
+.blocked-slots-controls__row,
+.blocked-slots-controls__brush,
+.blocked-slots-controls__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  min-width: 0;
+}
+
+.blocked-slots-controls__row {
+  justify-content: space-between;
+}
+
+.blocked-slots-controls__feedback {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  min-width: 0;
+}
+
+.blocked-slots-controls__note {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.blocked-slots-controls__note--warning {
+  color: var(--bs-warning-text-emphasis);
+}
+
+.blocked-slots-controls__note--success {
+  color: var(--bs-success-text-emphasis);
+}
+
+.blocked-slots-controls__note--danger {
+  color: var(--bs-danger-text-emphasis);
+}

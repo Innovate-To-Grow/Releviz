@@ -1,13 +1,24 @@
-import {
-  API_BASE,
-  apiFetch,
-  clearAuthSession,
-  extractError,
-  readAuthSession,
-  writeAuthSession,
-} from "@/lib/api/config";
-import { normalizeAuthUser } from "@/lib/authUser";
-import { retryAfterSeconds } from "@/lib/api/retryAfter";
+import { API_BASE, extractError, writeAuthSession } from "@/lib/api/config";
+import { normalizeAuthUser } from "@/lib/account/authUser";
+import { securePasswordPayload } from "@/lib/account/passwordTransport";
+
+export {
+  requestPasswordResetCode,
+  confirmPasswordReset,
+  changePasswordApi,
+  requestAccountDeletionCode,
+  deleteAccountApi,
+  logoutApi,
+} from "@/lib/account/security";
+export {
+  fetchProfile,
+  updateProfileApi,
+  fetchAuthSession,
+  fetchAuthSessions,
+  revokeAuthSessions,
+} from "@/lib/account/profile";
+
+import { retryAfterSeconds } from "@/lib/api/errors";
 
 async function codeRequestResponse(res) {
   let data;
@@ -30,19 +41,6 @@ async function codeRequestResponse(res) {
   return data;
 }
 
-function writeProfileSession(session, user) {
-  if (!session) return;
-  const profileComplete = Boolean(
-    user?.firstName?.trim() && user?.lastName?.trim(),
-  );
-  writeAuthSession({
-    ...session,
-    user,
-    next_step: profileComplete ? "account" : "complete_profile",
-    requires_profile_completion: !profileComplete,
-  });
-}
-
 async function parseAuthResponse(res) {
   if (!res.ok) throw new Error(await extractError(res));
   const data = await res.json();
@@ -53,53 +51,6 @@ async function parseAuthResponse(res) {
     });
   }
   return data;
-}
-
-function decodePublicKey(pem) {
-  const encoded = pem
-    .replace("-----BEGIN PUBLIC KEY-----", "")
-    .replace("-----END PUBLIC KEY-----", "")
-    .replace(/\s/g, "");
-  const binary = globalThis.atob(encoded);
-  return Uint8Array.from(binary, (character) => character.charCodeAt(0));
-}
-
-function encodeCiphertext(ciphertext) {
-  const bytes = new Uint8Array(ciphertext);
-  let binary = "";
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  return globalThis.btoa(binary);
-}
-
-async function securePasswordPayload(payload, fields) {
-  const res = await fetch(`${API_BASE}/authn/public-key/`, {
-    credentials: "include",
-  });
-  if (!res.ok) throw new Error(await extractError(res));
-  const config = await res.json();
-  if (!config.password_encryption_required) return payload;
-
-  try {
-    const key = await globalThis.crypto.subtle.importKey(
-      "spki",
-      decodePublicKey(config.public_key),
-      { name: "RSA-OAEP", hash: "SHA-256" },
-      false,
-      ["encrypt"],
-    );
-    const secured = { ...payload, key_id: config.key_id };
-    for (const field of fields) {
-      const ciphertext = await globalThis.crypto.subtle.encrypt(
-        { name: "RSA-OAEP" },
-        key,
-        new TextEncoder().encode(String(secured[field])),
-      );
-      secured[field] = encodeCiphertext(ciphertext);
-    }
-    return secured;
-  } catch {
-    throw new Error("Unable to secure password for transmission.");
-  }
 }
 
 export async function loginWithPassword({ email, password }) {
@@ -217,182 +168,4 @@ export async function verifyRegistration({ email, code, registration }) {
     credentials: "include",
   });
   return parseAuthResponse(res);
-}
-
-export async function requestPasswordResetCode({ email }) {
-  const res = await fetch(`${API_BASE}/authn/password-reset/request-code/`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email }),
-    credentials: "include",
-  });
-  if (!res.ok) throw new Error(await extractError(res));
-  return res.json();
-}
-
-export async function confirmPasswordReset({
-  email,
-  code,
-  password,
-  passwordConfirm,
-}) {
-  // Resetting takes two calls: the code is exchanged for a short-lived
-  // verification token, which then authorizes the new password.
-  const verifyRes = await fetch(
-    `${API_BASE}/authn/password-reset/verify-code/`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, code }),
-      credentials: "include",
-    },
-  );
-  if (!verifyRes.ok) throw new Error(await extractError(verifyRes));
-  const { verification_token: verificationToken } = await verifyRes.json();
-
-  const payload = await securePasswordPayload(
-    {
-      email,
-      verification_token: verificationToken,
-      new_password: password,
-      new_password_confirm: passwordConfirm,
-    },
-    ["new_password", "new_password_confirm"],
-  );
-  const res = await fetch(`${API_BASE}/authn/password-reset/confirm/`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-    credentials: "include",
-  });
-  if (!res.ok) throw new Error(await extractError(res));
-  const data = await res.json();
-  clearAuthSession();
-  return data;
-}
-
-export async function fetchProfile() {
-  const res = await apiFetch(`${API_BASE}/authn/profile/`);
-  if (!res.ok) throw new Error(await extractError(res));
-  const data = await res.json();
-  const user = normalizeAuthUser(data.user || data);
-  const session = readAuthSession();
-  writeProfileSession(session, user);
-  return user;
-}
-
-export async function updateProfileApi(payload) {
-  const res = await apiFetch(`${API_BASE}/authn/profile/`, {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
-  if (!res.ok) throw new Error(await extractError(res));
-  const data = await res.json();
-  const user = normalizeAuthUser(data.user || data);
-  const session = readAuthSession();
-  writeProfileSession(session, user);
-  return user;
-}
-
-// Liveness check for the current session. It deliberately never writes the
-// session store: writing would change the user object identity and re-run
-// every effect keyed on `user` (for example the dashboard fetch).
-export async function fetchAuthSession() {
-  const res = await apiFetch(`${API_BASE}/authn/session/`);
-  if (!res.ok) {
-    const error = new Error(await extractError(res));
-    error.status = res.status;
-    throw error;
-  }
-  return res.json();
-}
-
-export async function fetchAuthSessions() {
-  const res = await apiFetch(`${API_BASE}/authn/sessions/`);
-  if (!res.ok) throw new Error(await extractError(res));
-  const data = await res.json();
-  return data.sessions || [];
-}
-
-export async function revokeAuthSessions({ sessionId = "", all = false }) {
-  const res = await apiFetch(`${API_BASE}/authn/sessions/`, {
-    method: "DELETE",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(all ? { all: true } : { sessionId }),
-  });
-  if (!res.ok) throw new Error(await extractError(res));
-  const data = await res.json();
-  if (data.currentRevoked) clearAuthSession();
-  return data;
-}
-
-export async function changePasswordApi({
-  currentPassword,
-  newPassword,
-  newPasswordConfirm,
-}) {
-  const payload = await securePasswordPayload(
-    {
-      current_password: currentPassword,
-      new_password: newPassword,
-      new_password_confirm: newPasswordConfirm,
-    },
-    ["current_password", "new_password", "new_password_confirm"],
-  );
-  const res = await apiFetch(`${API_BASE}/authn/change-password/`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
-  if (!res.ok) throw new Error(await extractError(res));
-  const data = await res.json();
-  clearAuthSession();
-  return data;
-}
-
-export async function requestAccountDeletionCode() {
-  const res = await apiFetch(`${API_BASE}/authn/delete-account/request-code/`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: "{}",
-  });
-  if (!res.ok) throw new Error(await extractError(res));
-  return res.json();
-}
-
-// Deleting is code-confirmed: the emailed code is exchanged for a short-lived
-// verification token, which then authorizes the irreversible delete.
-export async function deleteAccountApi({ code }) {
-  const verifyRes = await apiFetch(
-    `${API_BASE}/authn/delete-account/verify-code/`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code }),
-    },
-  );
-  if (!verifyRes.ok) throw new Error(await extractError(verifyRes));
-  const { verification_token: verificationToken } = await verifyRes.json();
-
-  const res = await apiFetch(`${API_BASE}/authn/delete-account/confirm/`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ verification_token: verificationToken }),
-  });
-  if (!res.ok) throw new Error(await extractError(res));
-  const data = await res.json();
-  clearAuthSession();
-  return data;
-}
-
-export async function logoutApi() {
-  const res = await fetch(`${API_BASE}/authn/logout/`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: "{}",
-    credentials: "include",
-  });
-  if (!res.ok) throw new Error(await extractError(res));
-  clearAuthSession();
 }
