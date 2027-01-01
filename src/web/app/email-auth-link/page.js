@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/components/auth/AuthContext";
-import AppHeader from "@/components/ui/AppHeader";
+import AppHeader from "@/components/layout/AppHeader";
 import { RefreshIcon } from "@/components/ui/icons";
-import { navigateTo, safeNextPath } from "@/lib/navigation";
+import { navigateTo, safeNextPath } from "@/lib/shared/navigation";
 
 const ALLOWED_FLOWS = new Set(["auth", "login", "register"]);
 const ALLOWED_SOURCES = new Set([

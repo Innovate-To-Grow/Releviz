@@ -19,9 +19,9 @@ async function expectAccessible(page, label, { exclude = [] } = {}) {
         (violation) =>
           `${violation.id} (${violation.impact}): ${violation.help}\n${violation.nodes
             .map((node) => `  ${node.target.join(" ")}: ${node.failureSummary}`)
-            .join("\n")}`
+            .join("\n")}`,
       )
-      .join("\n")}`
+      .join("\n")}`,
   ).toEqual([]);
 }
 

@@ -1,0 +1,134 @@
+/* Participants section: list, person panel, selection bar, popovers, manage groups. */
+
+/* Toolbar: search, group filter and filter button on one wrapping line */
+.participants-toolbar {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.participants-toolbar__search {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+/* List ------------------------------------------------------------------- */
+
+/* Narrow screens clip the Groups column away with an absolutely positioned
+   box (see the media query below). The scroller is its containing block, so
+   the box stays inside the sideways scroll instead of widening the page. */
+.participants-table-shell .table-responsive {
+  position: relative;
+}
+
+.participants-table > :not(caption) > * > * {
+  padding: 0.5rem 0.75rem;
+}
+
+.participants-table .participants-table__select {
+  width: 2.75rem;
+  min-width: 2.75rem;
+}
+
+.participants-table .participants-table__name {
+  min-width: 12rem;
+  font-weight: 400;
+}
+
+.participants-table .participants-table__groups {
+  min-width: 8rem;
+  max-width: 16rem;
+  overflow-wrap: anywhere;
+}
+
+.participants-table .participants-table__actions {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.participants-row--selected > * {
+  background: var(--bs-primary-bg-subtle);
+}
+
+.participants-row__name {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.125rem;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.participants-row__name:hover .participants-row__title,
+.participants-row__name:focus-visible .participants-row__title {
+  text-decoration: underline;
+}
+
+.participants-row__name:focus-visible {
+  outline: 2px solid var(--bs-primary);
+  outline-offset: 2px;
+  border-radius: var(--bs-border-radius-sm);
+}
+
+.participants-row__title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.participants-row__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--bs-secondary-color);
+}
+
+.participants-row__contact {
+  overflow-wrap: anywhere;
+}
+
+.participants-tag {
+  display: inline-block;
+  padding: 0.0625rem 0.5rem;
+  border: 1px solid var(--bs-warning-border-subtle);
+  border-radius: 999px;
+  background: var(--bs-warning-bg-subtle);
+  color: var(--bs-warning-text-emphasis);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.participants-row__groups-inline {
+  display: none;
+}
+
+.participants-row__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem;
+}
+
+.participants-row__self {
+  white-space: nowrap;
+}
+
+.participants-row__notice td {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.participants-table__helper td {
+  background: var(--bs-tertiary-bg);
+}

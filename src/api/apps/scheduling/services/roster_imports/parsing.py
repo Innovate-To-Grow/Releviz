@@ -8,8 +8,8 @@ from decimal import Decimal
 from pathlib import Path
 
 from apps.scheduling.models import RosterImportBatch
+from apps.scheduling.services.roster.errors import RosterImportError
 
-from .errors import RosterImportError
 from .limits import MAX_COLUMNS, MAX_PREVIEW_ROWS, MAX_UNCOMPRESSED_BYTES, MAX_UPLOAD_BYTES
 
 

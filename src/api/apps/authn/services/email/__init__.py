@@ -1,6 +1,6 @@
 """Email-related auth service modules."""
 
-from .auth_email import (
+from apps.authn.services.account.auth_email import (
     ResolvedAuthEmail,
     claim_unclaimed_contact_email,
     get_member_auth_emails,
@@ -9,6 +9,7 @@ from .auth_email import (
     registration_email_conflicts,
     resolve_auth_email,
 )
+
 from .challenges import (
     AuthChallengeDeliveryError,
     AuthChallengeError,

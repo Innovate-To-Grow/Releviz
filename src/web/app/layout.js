@@ -1,10 +1,38 @@
-import "./theme.scss";
-import "./globals.css";
-import "./scheduling.css";
-import "./participants.css";
-import "./import-sheet.css";
+import "@/styles/base/theme.scss";
+import "@/styles/base/foundations.css";
+import "@/styles/base/branding.css";
+import "@/styles/base/controls.css";
+import "@/styles/base/feedback.css";
+import "@/styles/layout/summaries.css";
+import "@/styles/base/dialogs.css";
+import "@/styles/base/forms.css";
+import "@/styles/layout/pages.css";
+import "@/styles/layout/tables.css";
+import "@/styles/layout/navigation.css";
+import "@/styles/availability/legend.css";
+import "@/styles/availability/grid.css";
+import "@/styles/availability/editor.css";
+import "@/styles/availability/preview.css";
+import "@/styles/organizer/ranked-times.css";
+import "@/styles/organizer/finalize.css";
+import "@/styles/organizer/time-table.css";
+import "@/styles/organizer/picker.css";
+import "@/styles/organizer/blocked-times.css";
+import "@/styles/calendar/toolbar.css";
+import "@/styles/calendar/grid.css";
+import "@/styles/calendar/cells.css";
+import "@/styles/calendar/paint.css";
+import "@/styles/calendar/overlays.css";
+import "@/styles/calendar/legend.css";
+import "@/styles/participants/table.css";
+import "@/styles/participants/filters.css";
+import "@/styles/participants/notifications.css";
+import "@/styles/participants/people.css";
+import "@/styles/participants/responsive.css";
+import "@/styles/participants/email.css";
+import "@/styles/participants/import-sheet.css";
 import { AuthProvider } from "@/components/auth/AuthContext";
-import SiteFooter from "@/components/ui/SiteFooter";
+import SiteFooter from "@/components/layout/SiteFooter";
 
 export const metadata = {
   metadataBase: new URL("https://releviz.com"),

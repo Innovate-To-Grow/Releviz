@@ -10,5 +10,6 @@
     <link rel="stylesheet" href="{% static 'admin/css/google-material-admin-overrides.css' %}?v=20260622-admin-no-root-cloak">
     <script nonce="{{ request.csp_nonce }}" src="{% static 'admin/js/csp-actions.js' %}?v=20260725-csp"></script>
     <script src="{% static 'admin/js/sidebar-scroll.js' %}?v=20260725-csp"></script>
-    <script src="{% static 'admin/js/material-web-text-field.js' %}" defer></script>
+    <script src="{% static 'admin/js/material-web-text-field.js' %}"
+            data-material-controls="{% static 'admin/js/material-web-controls.js' %}" defer></script>
 {% endblock %}

@@ -1,0 +1,55 @@
+/* ---------------------------------------------------------------------------
+ * Channel tabs (mixed events: In person / Virtual)
+ * ------------------------------------------------------------------------- */
+
+.schedule-channel-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.schedule-channel-editor__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.schedule-channel-tabs .nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 500;
+}
+
+/* Copy-channel confirmation */
+.schedule-copy-confirmation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+
+.schedule-copy-confirmation__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Autosave / submission status line */
+.save-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.save-status__text {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}

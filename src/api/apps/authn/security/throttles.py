@@ -2,7 +2,7 @@
 
 from rest_framework.throttling import BaseThrottle
 
-from .helpers import consume_request_rate_limit
+from apps.authn.security.limits import consume_request_rate_limit
 
 
 class DurableAuthThrottle(BaseThrottle):

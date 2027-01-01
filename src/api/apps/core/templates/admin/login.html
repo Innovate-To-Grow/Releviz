@@ -4,7 +4,11 @@
 
 {% block extrastyle %}
     {{ block.super }}
-    {% include "admin/includes/login_styles.html" %}
+    <style nonce="{{ request.csp_nonce }}">
+        {% include "core/login/layout.css" %}
+        {% include "core/login/fields.css" %}
+        {% include "core/login/messages.css" %}
+    </style>
 {% endblock %}
 
 {% block extrahead %}
@@ -66,167 +70,13 @@
         {% endif %}
 
         {% if step == "code" %}
-            {# ── Step 2: Verification code ── #}
-            <p class="login-email-hint">
-                {% if hide_email %}
-                    <!-- The captured translation is force-escaped before rendering. -->
-                    <!-- nosemgrep: python.django.security.audit.xss.template-blocktranslate-no-escape.template-blocktranslate-no-escape -->
-                    {% blocktranslate trimmed with name=code_recipient_name asvar code_sent_message %}
-                        We sent a 6-digit code to {{ name }}.
-                    {% endblocktranslate %}
-                    {{ code_sent_message|force_escape }}
-                {% else %}
-                    {% translate "We sent a 6-digit code to" %} <strong>{{ email }}</strong>
-                {% endif %}
-            </p>
-
-            <form action="{{ request.get_full_path }}" method="post" id="login-form">
-                {% csrf_token %}
-
-                <div class="mb-4">
-                    <label for="id_code" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                        {{ form.code.label }}
-                    </label>
-                    <input type="text"
-                           name="code"
-                           id="id_code"
-                           class="code-input"
-                           maxlength="6"
-                           minlength="6"
-                           inputmode="numeric"
-                           pattern="[0-9]{6}"
-                           autocomplete="one-time-code"
-                           placeholder="000000"
-                           autofocus
-                           required>
-                </div>
-
-                <div class="flex flex-col gap-3">
-                    {% component "unfold/components/button.html" with submit=1 variant="primary" class="submit-row w-full" %}
-                        {% translate 'Verify and sign in' %}
-                    {% endcomponent %}
-                </div>
-            </form>
-
-            <div class="login-links">
-                <a href="{{ different_email_url }}">{% translate "Use a different email" %}</a>
-                <form action="{{ request.get_full_path }}" method="post" class="login-links__form">
-                    {% csrf_token %}
-                    <input type="hidden" name="action" value="resend">
-                    <button type="submit">{% translate "Resend code" %}</button>
-                </form>
-            </div>
-
+            {% include "core/login/code.html" %}
         {% elif last_admin_user %}
-            {# ── Remembered admin: password or email-code login without showing email ── #}
-            <form action="{{ request.get_full_path }}" method="post" id="login-form">
-                {% csrf_token %}
-                <input type="hidden" name="mode" value="password">
-                <input type="hidden" name="remembered_admin" value="1">
-
-                <div class="mb-4">
-                    <label for="id_password" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                        {% translate "Password" %}
-                    </label>
-                    <input type="password"
-                           name="password"
-                           id="id_password"
-                           placeholder="{% translate 'Password' %}"
-                           required
-                           autofocus
-                           autocomplete="current-password">
-                </div>
-
-                <div class="flex flex-col gap-3">
-                    {% component "unfold/components/button.html" with submit=1 variant="primary" class="submit-row w-full" %}
-                        {% translate 'Sign In' %}
-                    {% endcomponent %}
-                </div>
-            </form>
-
-            <form action="{{ request.get_full_path }}" method="post" class="login-remembered-code-form">
-                {% csrf_token %}
-                <input type="hidden" name="action" value="remembered_code">
-                {% component "unfold/components/button.html" with submit=1 variant="primary" class="submit-row w-full" %}
-                    {% translate "Send verification code instead" %}
-                {% endcomponent %}
-            </form>
-
-            <div class="login-links" style="justify-content: center;">
-                <a href="{{ different_email_url }}">{% translate "Use a different email" %}</a>
-            </div>
-
+            {% include "core/login/remembered.html" %}
         {% elif step == "password" %}
-            {# ── Password login ── #}
-            <form action="{{ request.get_full_path }}" method="post" id="login-form">
-                {% csrf_token %}
-                <input type="hidden" name="mode" value="password">
-
-                <div class="mb-4">
-                    <label for="id_email" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                        {% translate "Email" %}
-                    </label>
-                    <input type="email"
-                           name="email"
-                           id="id_email"
-                           placeholder="{% translate 'Email' %}"
-                           autofocus
-                           required
-                           autocomplete="email"
-                           {% if form.email.value %}value="{{ form.email.value }}"{% endif %}>
-                </div>
-
-                <div class="mb-4">
-                    <label for="id_password" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                        {% translate "Password" %}
-                    </label>
-                    <input type="password"
-                           name="password"
-                           id="id_password"
-                           placeholder="{% translate 'Password' %}"
-                           required
-                           autocomplete="current-password">
-                </div>
-
-                <div class="flex flex-col gap-3">
-                    {% component "unfold/components/button.html" with submit=1 variant="primary" class="submit-row w-full" %}
-                        {% translate 'Sign In' %}
-                    {% endcomponent %}
-                </div>
-            </form>
-
-            <div class="login-links" style="justify-content: center;">
-                <a href="{{ email_code_mode_url }}">{% translate "Sign in with email code instead" %}</a>
-            </div>
-
+            {% include "core/login/password.html" %}
         {% else %}
-            {# ── Step 1: Email entry ── #}
-            <form action="{{ request.get_full_path }}" method="post" id="login-form">
-                {% csrf_token %}
-
-                <div class="mb-4">
-                    <label for="id_email" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                        {{ form.email.label }}
-                    </label>
-                    <input type="email"
-                           name="email"
-                           id="id_email"
-                           placeholder="{% translate 'Email' %}"
-                           autofocus
-                           required
-                           {% if form.email.value %}value="{{ form.email.value }}"{% endif %}>
-                </div>
-
-                <div class="flex flex-col gap-3">
-                    {% component "unfold/components/button.html" with submit=1 variant="primary" class="submit-row w-full" %}
-                        {% translate 'Send verification code' %}
-                    {% endcomponent %}
-                </div>
-            </form>
-
-            <div class="login-links" style="justify-content: center;">
-                <a href="{{ password_mode_url }}">{% translate "Sign in with password instead" %}</a>
-            </div>
+            {% include "core/login/email.html" %}
         {% endif %}
     </div>
 {% endblock %}

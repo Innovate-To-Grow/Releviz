@@ -9,7 +9,10 @@ from pathlib import Path
 
 ALL_PROJECTS = ("chromium", "firefox", "webkit")
 FULL_BROWSER_FILES = {
-    "src/e2e/accessibility.spec.js",
+    "src/e2e/checks/accessibility.spec.js",
+    "src/e2e/checks/overflow.js",
+    "src/e2e/checks/phone-email.js",
+    "src/e2e/helpers/accessibility.js",
     "src/e2e/playwright.config.js",
     "package-lock.json",
     "package.json",

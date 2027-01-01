@@ -1,5 +1,5 @@
 import Link from "next/link";
-import AppHeader from "@/components/ui/AppHeader";
+import AppHeader from "@/components/layout/AppHeader";
 import { ArrowRightIcon } from "@/components/ui/icons";
 
 export default function NotFound() {

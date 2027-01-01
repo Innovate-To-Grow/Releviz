@@ -7,28 +7,13 @@ from django.utils import timezone
 
 from apps.core.models import BackgroundJob
 
+from .handlers import PermanentJobError, TransientJobError, UncertainJobError
 from .registry import get_handler, notify_job_state
 
 logger = logging.getLogger(__name__)
 
 _ERROR_MAX_LENGTH = 500
 _CONTROL_RE = re.compile(r"[\x00-\x1f\x7f]")
-
-
-class TransientJobError(RuntimeError):
-    """A known temporary failure that is safe to retry."""
-
-
-class PermanentJobError(RuntimeError):
-    """A definitive failure that must not be retried automatically."""
-
-
-class UncertainJobError(RuntimeError):
-    """A provider call may have succeeded and must be reviewed manually."""
-
-
-class JobClaimLost(RuntimeError):
-    """The worker no longer owns a job and must not call an external provider."""
 
 
 def _safe_error(exc: BaseException) -> str:

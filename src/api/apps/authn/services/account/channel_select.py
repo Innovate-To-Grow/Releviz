@@ -15,7 +15,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from apps.authn.constants import RECOVERY_CHANNEL_UNAVAILABLE
-from apps.authn.services.email.auth_email import get_member_auth_emails, normalize_email
+from apps.authn.services.account.auth_email import get_member_auth_emails, normalize_email
 
 from .recovery import NoRecoveryChannelError
 

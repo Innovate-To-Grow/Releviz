@@ -10,7 +10,7 @@ from apps.mail.models import EmailDeliveryJob, EmailMessageLog
 from apps.mail.services import enqueue_email_job
 from apps.scheduling.models import Event, EventInvitation
 from apps.scheduling.services.events.lifecycle import response_write_error
-from apps.scheduling.services.fingerprints import email_content_fingerprint
+from apps.scheduling.services.messages.fingerprints import email_content_fingerprint
 
 from .messages import event_email_parts
 from .previews import invitation_email_preview, no_email_preview, recipient_name

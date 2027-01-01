@@ -10,7 +10,7 @@ from django.db import transaction
 from rest_framework import serializers
 
 from apps.authn.models import ContactEmail, EmailAuthChallenge
-from apps.authn.services.email.auth_email import normalize_email
+from apps.authn.services.account.auth_email import normalize_email
 from apps.authn.services.email.challenges import AuthChallengeDeliveryError, issue_email_challenge
 from apps.authn.services.security.rsa_manager import decrypt_password
 

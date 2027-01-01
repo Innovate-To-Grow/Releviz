@@ -6,11 +6,11 @@ from django.test import SimpleTestCase
 from rest_framework import status
 from rest_framework.exceptions import NotAuthenticated, ValidationError
 
+from apps.core.api.exceptions import exception_handler
+from apps.core.api.pagination import DefaultPageNumberPagination
+from apps.core.api.permissions import IsOwnerOrReadOnly
+from apps.core.api.serializers import TimeStampedModelSerializer
 from apps.core.models import TimeStampedModel
-from apps.core.utils.exceptions import exception_handler
-from apps.core.utils.pagination import DefaultPageNumberPagination
-from apps.core.utils.permissions import IsOwnerOrReadOnly
-from apps.core.utils.serializers import TimeStampedModelSerializer
 
 
 class TimeStampedModelTests(SimpleTestCase):

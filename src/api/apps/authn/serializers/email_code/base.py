@@ -8,7 +8,8 @@ from rest_framework import serializers
 
 from apps.authn.constants import VERIFICATION_INVALID
 from apps.authn.models.security import EmailAuthChallenge
-from apps.authn.services import AuthChallengeInvalid, normalize_email, verify_email_code
+from apps.authn.services.account.auth_email import normalize_email
+from apps.authn.services.email.challenges import AuthChallengeInvalid, verify_email_code
 
 _CODE_RE = re.compile(r"^\d{6}$")
 
@@ -20,16 +21,18 @@ class BaseEmailSerializer(serializers.Serializer):
         return normalize_email(value)
 
 
-class BaseCodeVerifySerializer(BaseEmailSerializer):
+class EmailCodeSerializer(BaseEmailSerializer):
     code = serializers.CharField(required=True, max_length=6, min_length=6)
-
-    purpose: str = ""
 
     def validate_code(self, value: str) -> str:
         normalized = value.strip()
         if not _CODE_RE.match(normalized):
             raise serializers.ValidationError("Code must be a 6-digit number.")
         return normalized
+
+
+class BaseCodeVerifySerializer(EmailCodeSerializer):
+    purpose: str = ""
 
     def validate(self, attrs: dict) -> dict:
         attrs = super().validate(attrs)
@@ -50,6 +53,16 @@ class BaseCodeVerifySerializer(BaseEmailSerializer):
             attrs["challenge"] = result
             attrs["member"] = result.member
         return attrs
+
+
+class PasswordVerificationSerializer(serializers.Serializer):
+    """Return the verification token minted by the change or reset flow."""
+
+    def save(self):
+        return {
+            "message": "Verification code accepted.",
+            "verification_token": self.validated_data["verification_token"],
+        }
 
 
 PURPOSE = EmailAuthChallenge.Purpose

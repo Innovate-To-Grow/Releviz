@@ -1,39 +1,17 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
-import Alert from "@/components/ui/Alert";
+import { useId, useState } from "react";
+import Alert from "@/components/feedback/Alert";
 import AppButton from "@/components/ui/AppButton";
-import { AvailabilityLegend } from "@/components/ui/Availability";
-import { CopyIcon, GroupIcon, VirtualIcon } from "@/components/ui/icons";
-import ScheduleGrid from "@/components/schedule/ScheduleGrid";
-
-function blockedSlotIndices(slotGroups) {
-  const blocked = new Set();
-  for (const group of Array.isArray(slotGroups) ? slotGroups : []) {
-    for (const slot of group?.slots || []) {
-      if (slot?.blocked) blocked.add(slot.index);
-    }
-  }
-  return blocked;
-}
-
-// Organizer-blocked indices are hidden in the grid and ignored by results,
-// so they never drive the copy button or the replace confirmation.
-function schedulesMatch(first = [], second = [], blocked = new Set()) {
-  return (
-    first.length === second.length &&
-    first.every(
-      (value, index) =>
-        blocked.has(index) || Number(value) === Number(second[index]),
-    )
-  );
-}
-
-function isPainted(schedule = [], startingValue, blocked = new Set()) {
-  return schedule.some(
-    (value, index) => !blocked.has(index) && Number(value) !== startingValue,
-  );
-}
+import { AvailabilityLegend } from "@/components/availability/Availability";
+import { CopyIcon } from "@/components/ui/icons";
+import ScheduleGrid from "@/components/availability/ScheduleGrid";
+import {
+  blockedSlotIndices,
+  schedulesMatch,
+  isPainted,
+} from "@/lib/availability/channels";
+import { ChannelTabs } from "@/components/channels/ChannelTabs";
 
 /**
  * Single- or dual-channel availability editor.
@@ -61,7 +39,6 @@ export default function ScheduleChannelEditor({
   );
   const [pendingCopy, setPendingCopy] = useState(null);
   const tabsId = useId();
-  const tabRefs = useRef({});
 
   const schedules = { inperson, virtual };
   const channel = mode === "mixed" ? activeChannel : mode;
@@ -90,67 +67,16 @@ export default function ScheduleChannelEditor({
     copySchedule(channel, otherChannel);
   };
 
-  const selectChannel = (nextChannel, { focus = false } = {}) => {
-    setActiveChannel(nextChannel);
-    setPendingCopy(null);
-    if (focus) tabRefs.current[nextChannel]?.focus();
-  };
-
-  const handleTabKeyDown = (event) => {
-    const channels = ["inperson", "virtual"];
-    const currentIndex = channels.indexOf(activeChannel);
-    let nextIndex;
-    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
-      nextIndex = (currentIndex + 1) % channels.length;
-    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
-      nextIndex = (currentIndex - 1 + channels.length) % channels.length;
-    } else if (event.key === "Home") {
-      nextIndex = 0;
-    } else if (event.key === "End") {
-      nextIndex = channels.length - 1;
-    } else {
-      return;
-    }
-    event.preventDefault();
-    selectChannel(channels[nextIndex], { focus: true });
-  };
-
-  const tabs = [
-    { key: "inperson", label: "In person", Icon: GroupIcon },
-    { key: "virtual", label: "Virtual", Icon: VirtualIcon },
-  ];
-
   return (
     <div className="schedule-channel-editor">
       {mode === "mixed" && (
         <div className="schedule-channel-editor__toolbar">
-          <ul
-            className="nav nav-pills schedule-channel-tabs"
-            role="tablist"
-            aria-label="Schedule channel"
-          >
-            {tabs.map(({ key, label, Icon }) => (
-              <li className="nav-item" role="presentation" key={key}>
-                <button
-                  type="button"
-                  role="tab"
-                  className={`nav-link${activeChannel === key ? " active" : ""}`}
-                  id={`${tabsId}-${key}-tab`}
-                  aria-controls={`${tabsId}-${key}-panel`}
-                  aria-selected={activeChannel === key}
-                  tabIndex={activeChannel === key ? 0 : -1}
-                  ref={(node) => {
-                    tabRefs.current[key] = node;
-                  }}
-                  onClick={() => selectChannel(key)}
-                  onKeyDown={handleTabKeyDown}
-                >
-                  <Icon aria-hidden="true" />
-                  {label}
-                </button>
-              </li>
-            ))}
-          </ul>
+          <ChannelTabs
+            setActiveChannel={setActiveChannel}
+            setPendingCopy={setPendingCopy}
+            activeChannel={activeChannel}
+            tabsId={tabsId}
+          />
           <AppButton
             variant="outlined"
             size="sm"

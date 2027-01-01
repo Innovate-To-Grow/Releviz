@@ -9,19 +9,18 @@ exact event-code confirmation before issuing writes.
 from __future__ import annotations
 
 import argparse
-import concurrent.futures
 import json
-import math
-import statistics
+import sys
 import time
 from pathlib import Path
-from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlparse
-from urllib.request import Request, urlopen
 
-EXPECTED_PARTICIPANTS = 1_000
-EXPECTED_SLOTS = 1_000
-LOOPBACK_HOSTS = {"localhost", "127.0.0.1", "::1"}
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from scripts.perf.http_requests import load_manifest, measure_roster, request_json, submit_schedules
+from scripts.perf.runtime import LOOPBACK_HOSTS
+from scripts.perf.scale_data import PARTICIPANT_TOTAL as EXPECTED_PARTICIPANTS
 
 
 def parse_args() -> argparse.Namespace:
@@ -70,173 +69,6 @@ def parse_args() -> argparse.Namespace:
     return args
 
 
-def percentile(values: list[float], percentile_value: float) -> float:
-    ordered = sorted(values)
-    rank = max(1, math.ceil((percentile_value / 100) * len(ordered)))
-    return ordered[rank - 1]
-
-
-def load_manifest(path: Path, event_code: str) -> dict:
-    manifest = json.loads(path.read_text(encoding="utf-8"))
-    if manifest.get("eventCode") != event_code:
-        raise RuntimeError("manifest eventCode does not match --event-code")
-    if manifest.get("participantCount") != EXPECTED_PARTICIPANTS:
-        raise RuntimeError(
-            f"manifest must contain {EXPECTED_PARTICIPANTS} participants"
-        )
-    if manifest.get("slotCount") != EXPECTED_SLOTS:
-        raise RuntimeError(f"manifest must describe {EXPECTED_SLOTS} slots")
-    participants = manifest.get("participants")
-    if not isinstance(participants, list) or len(participants) != EXPECTED_PARTICIPANTS:
-        raise RuntimeError("manifest participant credentials are incomplete")
-    if not manifest.get("organizer", {}).get("accessToken"):
-        raise RuntimeError("manifest organizer credential is missing")
-    return manifest
-
-
-def request_json(
-    *,
-    method: str,
-    url: str,
-    access_token: str,
-    timeout: float,
-    body: bytes | None = None,
-) -> tuple[int, dict, float]:
-    headers = {
-        "Accept": "application/json",
-        "Authorization": f"Bearer {access_token}",
-    }
-    if body is not None:
-        headers["Content-Type"] = "application/json"
-    request = Request(url, data=body, headers=headers, method=method)
-    started = time.perf_counter()
-    try:
-        with urlopen(request, timeout=timeout) as response:  # noqa: S310 - guarded URL
-            raw = response.read()
-            status = response.status
-    except HTTPError as exc:
-        raw = exc.read()
-        status = exc.code
-    except URLError as exc:
-        return 0, {"error": str(exc)}, time.perf_counter() - started
-    elapsed = time.perf_counter() - started
-    try:
-        payload = json.loads(raw) if raw else {}
-    except json.JSONDecodeError:
-        payload = {"error": raw[:300].decode("utf-8", errors="replace")}
-    return status, payload, elapsed
-
-
-def schedule_body(pattern_index: int, expected_version: int) -> bytes:
-    inperson = [
-        ((slot * 13 + pattern_index * 17) % 5) / 4 for slot in range(EXPECTED_SLOTS)
-    ]
-    virtual = [
-        ((slot * 7 + pattern_index * 19 + 1) % 5) / 4 for slot in range(EXPECTED_SLOTS)
-    ]
-    return json.dumps(
-        {
-            "availabilityInperson": inperson,
-            "availabilityVirtual": virtual,
-            "submitted": 1,
-            "expectedVersion": expected_version,
-        },
-        separators=(",", ":"),
-    ).encode("utf-8")
-
-
-def measure_roster(args: argparse.Namespace, manifest: dict) -> dict | None:
-    if args.roster_reads == 0:
-        return None
-    query = urlencode({"code": args.event_code, "page": 1, "pageSize": 50})
-    url = f"{args.base_url.rstrip('/')}/events/roster?{query}"
-    token = manifest["organizer"]["accessToken"]
-    durations = []
-    failures = []
-    for _ in range(args.roster_reads):
-        status, payload, elapsed = request_json(
-            method="GET",
-            url=url,
-            access_token=token,
-            timeout=args.timeout_seconds,
-        )
-        durations.append(elapsed)
-        if (
-            status != 200
-            or payload.get("pagination", {}).get("total") != EXPECTED_PARTICIPANTS
-        ):
-            failures.append(
-                {"status": status, "error": payload.get("error", "invalid response")}
-            )
-    return {
-        "requests": args.roster_reads,
-        "failures": failures,
-        "medianMs": round(statistics.median(durations) * 1_000, 2),
-        "p95Ms": round(percentile(durations, 95) * 1_000, 2),
-        "maximumMs": round(max(durations) * 1_000, 2),
-    }
-
-
-def submit_schedules(args: argparse.Namespace, manifest: dict) -> dict:
-    participants = manifest["participants"][: args.request_count]
-    body_cache = {
-        (index % 20, int(item["expectedVersion"])): schedule_body(
-            index % 20,
-            int(item["expectedVersion"]),
-        )
-        for index, item in enumerate(participants)
-    }
-
-    def submit(index_and_item):
-        index, item = index_and_item
-        query = urlencode(
-            {
-                "code": args.event_code,
-                "participantId": item["memberId"],
-            }
-        )
-        url = f"{args.base_url.rstrip('/')}/events/participants/update?{query}"
-        body = body_cache[(index % 20, int(item["expectedVersion"]))]
-        status, payload, elapsed = request_json(
-            method="PUT",
-            url=url,
-            access_token=item["accessToken"],
-            timeout=args.timeout_seconds,
-            body=body,
-        )
-        return {
-            "index": index,
-            "status": status,
-            "elapsed": elapsed,
-            "error": payload.get("error", "") if status < 200 or status >= 300 else "",
-        }
-
-    started = time.perf_counter()
-    with concurrent.futures.ThreadPoolExecutor(
-        max_workers=args.concurrency
-    ) as executor:
-        results = list(executor.map(submit, enumerate(participants)))
-    wall_seconds = time.perf_counter() - started
-    durations = [result["elapsed"] for result in results]
-    failures = [
-        result
-        for result in results
-        if result["status"] < 200 or result["status"] >= 300
-    ]
-    return {
-        "requests": len(results),
-        "concurrency": args.concurrency,
-        "failures": failures[:20],
-        "failureCount": len(failures),
-        "wallSeconds": round(wall_seconds, 3),
-        "throughputPerSecond": round(len(results) / wall_seconds, 2),
-        "medianMs": round(statistics.median(durations) * 1_000, 2),
-        "p95Ms": round(percentile(durations, 95) * 1_000, 2),
-        "p99Ms": round(percentile(durations, 99) * 1_000, 2),
-        "maximumMs": round(max(durations) * 1_000, 2),
-    }
-
-
 def wait_for_fresh_results(args: argparse.Namespace, manifest: dict) -> dict:
     query = urlencode({"code": args.event_code})
     url = f"{args.base_url.rstrip('/')}/events/results?{query}"
@@ -283,9 +115,7 @@ def main() -> int:
     manifest = load_manifest(args.manifest, args.event_code)
     roster = measure_roster(args, manifest)
     submissions = submit_schedules(args, manifest)
-    freshness = (
-        None if args.skip_results_freshness else wait_for_fresh_results(args, manifest)
-    )
+    freshness = None if args.skip_results_freshness else wait_for_fresh_results(args, manifest)
     summary = {
         "eventCode": args.event_code,
         "baseUrl": args.base_url,
@@ -311,13 +141,9 @@ def main() -> int:
     if submissions["failureCount"]:
         failures.append(f"{submissions['failureCount']} schedule writes failed")
     if submissions["p95Ms"] > args.assert_write_p95_ms:
-        failures.append(
-            f"write p95 {submissions['p95Ms']}ms exceeded {args.assert_write_p95_ms}ms"
-        )
+        failures.append(f"write p95 {submissions['p95Ms']}ms exceeded {args.assert_write_p95_ms}ms")
     if freshness is not None and not freshness["fresh"]:
-        failures.append(
-            f"results were not fresh within {args.freshness_timeout_seconds}s"
-        )
+        failures.append(f"results were not fresh within {args.freshness_timeout_seconds}s")
     summary["passed"] = not failures
     summary["failureReasons"] = failures
 

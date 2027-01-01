@@ -1,1 +1,0 @@
-"""Temporary event access tests."""

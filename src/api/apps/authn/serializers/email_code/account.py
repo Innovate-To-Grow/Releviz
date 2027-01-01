@@ -2,7 +2,7 @@
 
 from rest_framework import serializers
 
-from apps.authn.services import get_member_auth_emails
+from apps.authn.services.account.auth_email import get_member_auth_emails
 
 
 class AccountEmailsSerializer(serializers.Serializer):

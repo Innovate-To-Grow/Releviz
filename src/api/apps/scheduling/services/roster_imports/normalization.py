@@ -1,43 +1,24 @@
 """Normalize preview rows and flag duplicates and validation errors."""
 
 import math
-from collections import defaultdict
 
-from django.core.exceptions import ValidationError
-from django.core.validators import validate_email
-
-from apps.authn.models import ContactEmail
 from apps.scheduling.models import RosterImportBatch, RosterImportRow
+from apps.scheduling.services.import_rows.accounts import apply_account_rules
+from apps.scheduling.services.import_rows.duplicates import apply_duplicate_rules
+from apps.scheduling.services.import_rows.validation import (
+    normalize_group_cell,
+    validate_identity_fields,
+    validate_phone,
+)
 from apps.scheduling.services.invitations.addresses import (
     NO_ORGANIZER_ADDRESSES,
     OrganizerAddresses,
     organizer_addresses,
-    phone_issue,
 )
-from apps.scheduling.services.invitations.errors import (
-    INACTIVE_ACCOUNT_MESSAGE,
-    SHARED_ACCOUNT_MESSAGE,
-    UNVERIFIED_FULL_ACCOUNT_MESSAGE,
-)
-from apps.scheduling.services.roster_groups import (
-    MAX_GROUPS_PER_CELL,
-    format_group_cell,
-    parse_group_cell,
-)
+from apps.scheduling.services.roster.errors import RosterImportError
 
-from .errors import RosterImportError
 from .limits import MAX_ROSTER_ROWS
 from .mapping import display_cell, parse_included
-
-_PHONE_ERRORS = {
-    "too_long": "phone is too long (max 32).",
-    "invalid": "phone is invalid.",
-}
-DUPLICATE_EMAIL_MESSAGE = "Conflicting duplicate email."
-DUPLICATE_NAME_MESSAGE = "Conflicting duplicate name."
-UNVERIFIED_OWN_ADDRESS_MESSAGE = (
-    "Verify this address on your account before using it for someone without an email."
-)
 
 
 def batch_organizer_addresses(batch: RosterImportBatch) -> OrganizerAddresses:
@@ -54,59 +35,6 @@ def _mapped_value(row: RosterImportRow, mapping: dict, field: str):
     if isinstance(value, str) and value.lstrip().startswith("="):
         return None, f"{field} cannot contain a formula."
     return value, None
-
-
-def normalize_group_cell(value) -> str:
-    """Return a group cell in its canonical ``ALL; A; B`` spelling.
-
-    A cell that does not parse is kept as typed (stripped) so the organizer
-    sees it next to the error ``validate_identity_fields`` reports for it.
-    """
-
-    cell = str(value if value is not None else "").strip()
-    try:
-        return format_group_cell(*parse_group_cell(cell))
-    except RosterImportError:
-        return cell
-
-
-def validate_identity_fields(
-    name: str,
-    email: str,
-    group_name: str,
-    *,
-    addresses: OrganizerAddresses = NO_ORGANIZER_ADDRESSES,
-) -> list[str]:
-    errors = []
-    if not name:
-        errors.append("name is required.")
-    elif len(name) > 100:
-        errors.append("name is too long (max 100).")
-    if not email:
-        # A blank email is someone the organizer manages, filed under their
-        # primary address; without a verified one there is nowhere to file them.
-        if not addresses.default:
-            errors.append("email is required.")
-    elif len(email) > 254:
-        errors.append("email is too long (max 254).")
-    elif email in addresses.owned:
-        if email not in addresses.verified:
-            errors.append(UNVERIFIED_OWN_ADDRESS_MESSAGE)
-    else:
-        try:
-            validate_email(email)
-        except ValidationError:
-            errors.append("email is invalid.")
-    try:
-        parse_group_cell(group_name)
-    except RosterImportError as exc:
-        errors.append(str(exc))
-    return errors
-
-
-def validate_phone(phone: str) -> list[str]:
-    issue = phone_issue(phone)
-    return [_PHONE_ERRORS[issue]] if issue else []
 
 
 def _normalize_row(
@@ -173,159 +101,6 @@ def _normalize_row(
     row.selected = True
     row.validation_errors = list(dict.fromkeys(errors))
     row.duplicate_status = RosterImportRow.DuplicateStatus.UNIQUE
-
-
-def _remove_duplicate_error(errors: list) -> list:
-    return [
-        error for error in errors if error not in {DUPLICATE_EMAIL_MESSAGE, DUPLICATE_NAME_MESSAGE}
-    ]
-
-
-def managed_key(address: str, name: str) -> tuple[str, str]:
-    """Who a person without an email of their own is: their filing address and name."""
-
-    return address.lower(), name.lower()
-
-
-def _identity_key(row: RosterImportRow, addresses: OrganizerAddresses):
-    """Rows sharing a key land on one roster entry: an account by email, or a
-    person the organizer manages by filing address and name."""
-
-    if addresses.manages(row.email):
-        if not row.name:
-            return None
-        return ("managed", *managed_key(addresses.contact_for(row.email), row.name))
-    return ("email", row.email) if row.email else None
-
-
-def _merged_group_cell(rows: list[RosterImportRow]) -> str | None:
-    """The union of the rows' group cells in canonical form.
-
-    ``None`` when a cell does not parse or the union outgrows one cell: the
-    rows then cannot collapse into one and are left for the organizer.
-    """
-
-    if len({row.group_name for row in rows}) == 1:
-        # Byte-identical cells need no parsing: an invalid one keeps its own
-        # row error and the copies still collapse into the first row.
-        return rows[0].group_name
-    all_groups = False
-    names = []
-    seen = set()
-    for row in rows:
-        try:
-            cell_all_groups, cell_names = parse_group_cell(row.group_name)
-        except RosterImportError:
-            return None
-        all_groups = all_groups or cell_all_groups
-        for name in cell_names:
-            key = name.lower()
-            if key not in seen:
-                seen.add(key)
-                names.append(name)
-    if len(names) > MAX_GROUPS_PER_CELL:
-        return None
-    return format_group_cell(all_groups, names)
-
-
-def apply_duplicate_rules(
-    rows: list[RosterImportRow],
-    addresses: OrganizerAddresses = NO_ORGANIZER_ADDRESSES,
-) -> None:
-    """Collapse identical rows for one person and flag the ones that differ.
-
-    Rows that agree on everything but the group cell are the same person
-    listed under several groups: the first row survives with the union of
-    every cell and the rest are deselected as identical.
-    """
-
-    by_identity = defaultdict(list)
-    for row in rows:
-        row.validation_errors = _remove_duplicate_error(row.validation_errors or [])
-        if row.selected:
-            row.duplicate_status = RosterImportRow.DuplicateStatus.UNIQUE
-            key = _identity_key(row, addresses)
-            if key is not None:
-                by_identity[key].append(row)
-        elif row.duplicate_status == RosterImportRow.DuplicateStatus.CONFLICT:
-            row.duplicate_status = RosterImportRow.DuplicateStatus.UNIQUE
-
-    for (kind, address, *_name), duplicates in by_identity.items():
-        if len(duplicates) < 2:
-            continue
-        signatures = {
-            (row.name, address, row.phone, float(row.weight), bool(row.included))
-            for row in duplicates
-        }
-        merged = _merged_group_cell(duplicates) if len(signatures) == 1 else None
-        if merged is not None:
-            duplicates[0].group_name = merged
-            for duplicate in duplicates[1:]:
-                duplicate.selected = False
-                duplicate.duplicate_status = RosterImportRow.DuplicateStatus.IDENTICAL
-            continue
-        message = DUPLICATE_NAME_MESSAGE if kind == "managed" else DUPLICATE_EMAIL_MESSAGE
-        for duplicate in duplicates:
-            duplicate.duplicate_status = RosterImportRow.DuplicateStatus.CONFLICT
-            duplicate.validation_errors = list(
-                dict.fromkeys([*(duplicate.validation_errors or []), message])
-            )
-
-
-_ACCOUNT_MESSAGES = frozenset(
-    {INACTIVE_ACCOUNT_MESSAGE, UNVERIFIED_FULL_ACCOUNT_MESSAGE, SHARED_ACCOUNT_MESSAGE}
-)
-
-
-def _remove_account_errors(errors: list) -> list:
-    return [error for error in errors if error not in _ACCOUNT_MESSAGES]
-
-
-def apply_account_rules(
-    rows: list[RosterImportRow],
-    addresses: OrganizerAddresses = NO_ORGANIZER_ADDRESSES,
-) -> None:
-    """Flag selected rows whose address the commit would refuse to bind.
-
-    Rows under the organizer's own addresses describe people the organizer
-    manages, so they never bind to an account and are left alone.
-    """
-
-    candidates = []
-    for row in rows:
-        row.validation_errors = _remove_account_errors(row.validation_errors or [])
-        if row.selected and row.email and row.email not in addresses.owned:
-            candidates.append(row)
-    contacts = {
-        contact.email_address.lower(): contact
-        for contact in ContactEmail.objects.select_related("member").filter(
-            email_address__in={row.email.lower() for row in candidates}
-        )
-    }
-    by_member = defaultdict(list)
-    for row in candidates:
-        contact = contacts.get(row.email.lower())
-        if contact is None or contact.member_id is None:
-            continue
-        by_member[contact.member_id].append(row)
-        member = contact.member
-        if not member.is_active:
-            message = INACTIVE_ACCOUNT_MESSAGE
-        elif getattr(member, "access_level", "full") == "full" and not contact.verified:
-            message = UNVERIFIED_FULL_ACCOUNT_MESSAGE
-        else:
-            continue
-        row.validation_errors = list(dict.fromkeys([*row.validation_errors, message]))
-    # Unknown and orphan addresses each mint their own member at commit time, so
-    # only rows bound to an existing member can collide on one account. Every row
-    # in a group is flagged so the survivors clear once the others are deselected.
-    for shared in by_member.values():
-        if len(shared) < 2:
-            continue
-        for row in shared:
-            row.validation_errors = list(
-                dict.fromkeys([*row.validation_errors, SHARED_ACCOUNT_MESSAGE])
-            )
 
 
 def rows_summary(rows: list[RosterImportRow]) -> dict:

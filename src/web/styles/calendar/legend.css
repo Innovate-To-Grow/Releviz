@@ -1,0 +1,87 @@
+/* The key sits in a box of its own under the calendar, framed like it. */
+.meeting-calendar__legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  margin: 0;
+  padding: 0.5rem 0.875rem;
+  list-style: none;
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius-lg);
+  background: var(--rv-surface-raised);
+  font-size: 0.8125rem;
+  color: var(--bs-secondary-color);
+}
+
+.meeting-calendar__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.meeting-calendar__legend-gradient {
+  width: 4.5rem;
+  height: 0.75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(33, 37, 41, 0.15);
+  background: linear-gradient(
+    90deg,
+    var(--rv-avail-busy),
+    var(--rv-avail-partial),
+    var(--rv-avail-free)
+  );
+}
+
+.meeting-calendar[data-channel="virtual"] .meeting-calendar__legend-gradient {
+  background: linear-gradient(
+    90deg,
+    var(--rv-avail-busy),
+    var(--rv-avail-virtual-partial),
+    var(--rv-avail-virtual-free)
+  );
+}
+
+.meeting-calendar__legend-swatch {
+  width: 1.125rem;
+  height: 0.875rem;
+  border-radius: 0.2rem;
+  box-sizing: border-box;
+}
+
+.meeting-calendar__legend-swatch--rank {
+  border: 2px solid var(--rv-cal-rank-outline);
+  background: var(--rv-avail-free);
+}
+
+.meeting-calendar__legend-swatch--selected {
+  outline: 2px solid var(--bs-primary);
+  outline-offset: -1px;
+  box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.25);
+  background: var(--rv-avail-free);
+}
+
+.meeting-calendar[data-channel="virtual"]
+  .meeting-calendar__legend-swatch--rank,
+.meeting-calendar[data-channel="virtual"]
+  .meeting-calendar__legend-swatch--selected {
+  background: var(--rv-avail-virtual-free);
+}
+
+.meeting-calendar__legend-swatch--confirmed {
+  border: 2px solid var(--bs-success);
+  background: rgba(25, 135, 84, 0.12);
+}
+
+.meeting-calendar__note {
+  margin: 0;
+  color: var(--bs-secondary-color);
+  font-size: 0.875rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meeting-calendar__cell,
+  .meeting-calendar__block {
+    transition: none;
+  }
+}

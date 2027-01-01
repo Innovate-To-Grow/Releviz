@@ -1,7 +1,7 @@
 """Attendance review for a proposed final meeting time."""
 
 from apps.scheduling.models import Event
-from apps.scheduling.services.results.aggregation import classify_event_responses
+from apps.scheduling.services.ranking.aggregation import classify_event_responses
 
 
 def build_attendance_review(event: Event, normalized: dict) -> dict:

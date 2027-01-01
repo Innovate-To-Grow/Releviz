@@ -4,16 +4,12 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
-  useRef,
   useState,
 } from "react";
-import { usePathname } from "next/navigation";
 import {
   changePasswordApi,
   deleteAccountApi,
-  fetchAuthSession,
   fetchAuthSessions,
   fetchProfile,
   loginWithPassword,
@@ -28,108 +24,19 @@ import {
   verifyUnifiedEmailAuthCode,
 } from "@/lib/api/auth";
 import {
-  clearAuthSession,
   getAccessToken,
   readAuthSession,
-  refreshAuthSession,
   writeAuthSession,
 } from "@/lib/api/config";
-import { navigateTo } from "@/lib/navigation";
+import { navigateTo } from "@/lib/shared/navigation";
+import { useSessionValidation } from "@/components/auth/useSessionValidation";
 
 const AuthContext = createContext(null);
-
-function subscribeAuth(callback) {
-  /* istanbul ignore next -- server-side render guard */
-  if (typeof window === "undefined") return () => {};
-  window.addEventListener("releviz-auth", callback);
-  return () => {
-    window.removeEventListener("releviz-auth", callback);
-  };
-}
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(() => readAuthSession());
   const [loading, setLoading] = useState(true);
-  const pathname = usePathname();
-  const previousPathname = useRef(pathname);
-  const lastValidatedAt = useRef(0);
-  const validation = useRef(null);
-
-  const loadSession = useCallback(() => {
-    setSession(readAuthSession());
-  }, []);
-
-  useEffect(() => {
-    return subscribeAuth(loadSession);
-  }, [loadSession]);
-
-  useEffect(() => {
-    let cancelled = false;
-    async function hydrate() {
-      try {
-        await refreshAuthSession();
-      } catch {
-        clearAuthSession();
-      } finally {
-        if (!cancelled) {
-          setSession(readAuthSession());
-          setLoading(false);
-        }
-      }
-    }
-    hydrate();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  // A session revoked from another browser is only discovered by asking the
-  // API: the cached access token still looks usable locally, and cached pages
-  // make no authenticated request until the next mutation.
-  const revalidateSession = useCallback(async ({ minInterval = 0 } = {}) => {
-    if (!readAuthSession()) return;
-    if (validation.current) return validation.current;
-    if (Date.now() - lastValidatedAt.current < minInterval) return;
-    validation.current = (async () => {
-      try {
-        await fetchAuthSession();
-      } catch (error) {
-        // Only a definitive 401 signs the browser out; a network blip or a
-        // server error must not.
-        if (error.status === 401) clearAuthSession();
-      } finally {
-        lastValidatedAt.current = Date.now();
-        validation.current = null;
-        setSession(readAuthSession());
-      }
-    })();
-    return validation.current;
-  }, []);
-
-  useEffect(() => {
-    if (previousPathname.current === pathname) return;
-    previousPathname.current = pathname;
-    revalidateSession();
-  }, [pathname, revalidateSession]);
-
-  useEffect(() => {
-    /* istanbul ignore next -- server-side render guard */
-    if (typeof window === "undefined" || typeof document === "undefined") {
-      return undefined;
-    }
-    const onFocus = () => {
-      revalidateSession({ minInterval: 30_000 });
-    };
-    const onVisibilityChange = () => {
-      if (document.visibilityState === "visible") onFocus();
-    };
-    window.addEventListener("focus", onFocus);
-    document.addEventListener("visibilitychange", onVisibilityChange);
-    return () => {
-      window.removeEventListener("focus", onFocus);
-      document.removeEventListener("visibilitychange", onVisibilityChange);
-    };
-  }, [revalidateSession]);
+  useSessionValidation(setSession, setLoading);
 
   const getToken = useCallback(async () => {
     return getAccessToken();

@@ -1,6 +1,6 @@
 """Previews of invitation and reminder emails, rendered for one sample recipient."""
 
-from apps.mail.previews import email_preview
+from apps.mail.messages.previews import email_preview
 from apps.scheduling.models import Event, EventInvitation
 
 from .links import preview_invitation_link

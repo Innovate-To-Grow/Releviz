@@ -1,0 +1,55 @@
+export const apiDateRecommendation = {
+  rank: 1,
+  channel: "inperson",
+  slotIndex: 0,
+  endSlotIndex: 1,
+  slotIndices: [0, 1],
+  durationMinutes: 60,
+  groupKey: "date:2026-08-20",
+  groupLabel: "2026-08-20",
+  weekday: null,
+  date: "2026-08-20",
+  localStart: "09:00",
+  localEnd: "10:00",
+  startDayOffset: 0,
+  endDayOffset: 0,
+  suggestedStartsAt: "2026-08-20T09:00:00Z",
+  suggestedEndsAt: "2026-08-20T10:00:00Z",
+  label: "2026-08-20 09:00–10:00",
+  weightedAvailability: 0.9,
+  unweightedAvailability: 0.8,
+  fullyAvailableParticipantTotal: 700,
+  partiallyAvailableParticipantTotal: 4,
+  unavailableParticipantTotal: 2,
+};
+
+export const staleWeeklyRecommendation = {
+  rank: 2,
+  channel: "inperson",
+  slotIndices: [0, 1],
+  groupKey: "weekday:1",
+  weekday: 1,
+  date: null,
+  localStart: "09:00",
+  localEnd: "10:00",
+  startDayOffset: 0,
+  endDayOffset: 0,
+  suggestedStartsAt: "2026-09-07T09:00:00Z",
+  suggestedEndsAt: "2026-09-07T10:00:00Z",
+  label: "Mon 09:00–10:00",
+  weightedAvailability: 0.75,
+  unweightedAvailability: 0.7,
+  fullyAvailableParticipantTotal: 12,
+  partiallyAvailableParticipantTotal: 3,
+  unavailableParticipantTotal: 1,
+};
+
+export const perSlotResults = {
+  countedResponseTotal: 12,
+  channels: {
+    inperson: {
+      weighted: [0.9, 0.8, 0.7, "0.5"],
+      unweighted: [0.5, 0.6, 0.4],
+    },
+  },
+};

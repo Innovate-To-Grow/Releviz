@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import LoadingState from "@/components/ui/LoadingState";
+import LoadingState from "@/components/feedback/LoadingState";
 import TempAccessClient from "./TempAccessClient";
 
 export const metadata = {

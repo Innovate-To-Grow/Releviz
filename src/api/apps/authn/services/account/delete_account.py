@@ -8,7 +8,7 @@ def delete_member_account(*, member) -> None:
     """Permanently delete the member and invalidate affected event results."""
 
     from apps.scheduling.models import Event, EventResultInvalidation, Participant
-    from apps.scheduling.services.managed_members import (
+    from apps.scheduling.services.roster.managed_members import (
         delete_organizer_managed_members,
         organizer_managed_member_ids,
     )

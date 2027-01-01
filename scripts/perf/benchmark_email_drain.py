@@ -5,18 +5,16 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import sys
 import time
 import uuid
 from pathlib import Path
 
-REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
-BACKEND_ROOT = REPOSITORY_ROOT / "src" / "api"
-sys.path.insert(0, str(BACKEND_ROOT))
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-EXPECTED_RECIPIENTS = 1_000
-LOCAL_DATABASE_HOSTS = {"", "localhost", "127.0.0.1", "::1"}
+from scripts.perf.runtime import assert_safe_runtime, configure_django
+from scripts.perf.scale_data import PARTICIPANT_TOTAL as EXPECTED_RECIPIENTS
 
 
 def parse_args() -> argparse.Namespace:
@@ -43,51 +41,11 @@ def parse_args() -> argparse.Namespace:
     return args
 
 
-def configure_django(settings_module: str) -> None:
-    os.environ["DJANGO_SETTINGS_MODULE"] = settings_module
-    import django
-
-    django.setup()
-
-
-def assert_safe_runtime() -> dict:
-    from django.conf import settings
-    from django.db import connection
-
-    connection.ensure_connection()
-    details = connection.settings_dict
-    host = str(details.get("HOST") or "").strip().lower()
-    database_name = str(details.get("NAME") or "")
-    if connection.vendor != "postgresql":
-        raise RuntimeError("this benchmark requires PostgreSQL")
-    if host not in LOCAL_DATABASE_HOSTS:
-        raise RuntimeError(f"refusing non-loopback PostgreSQL host {host!r}")
-    if not any(marker in database_name.lower() for marker in ("test", "perf")):
-        raise RuntimeError(
-            f"refusing database {database_name!r}; its name must contain 'test' or 'perf'"
-        )
-    if getattr(settings, "USE_SES_EMAIL_PROVIDER", False):
-        raise RuntimeError("refusing to run while the SES provider is enabled")
-    backend = str(getattr(settings, "EMAIL_BACKEND", ""))
-    safe_backends = (
-        "django.core.mail.backends.locmem.EmailBackend",
-        "django.core.mail.backends.filebased.EmailBackend",
-        "django.core.mail.backends.console.EmailBackend",
-    )
-    if backend not in safe_backends:
-        raise RuntimeError(f"refusing non-simulator email backend {backend!r}")
-    return {
-        "database": database_name,
-        "host": host or "local-socket",
-        "emailBackend": backend,
-    }
-
-
 def run(args: argparse.Namespace) -> dict:
     from apps.authn.models import ContactEmail
     from apps.mail.services import dispatch_due_email_jobs, email_delivery_summary
     from apps.scheduling.models import Event
-    from apps.scheduling.services import upsert_and_send_invitations
+    from apps.scheduling.services.invitations import upsert_and_send_invitations
 
     event = Event.objects.select_related("organizer").filter(code=args.event_code).first()
     if event is None:

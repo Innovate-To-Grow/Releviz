@@ -2,11 +2,7 @@
     "use strict";
 
     var STORAGE_KEY = "adminTheme";
-    var VALID_THEMES = {
-        auto: true,
-        dark: true,
-        light: true,
-    };
+    var VALID_THEMES = { auto: true, dark: true, light: true };
 
     function normalizeTheme(value) {
         return VALID_THEMES[value] ? value : "auto";
@@ -62,14 +58,7 @@
     }
 
     function resolvedClassName(themeName, systemDark) {
-        if (themeName === "dark") {
-            return "dark";
-        }
-
-        if (themeName === "light") {
-            return "light";
-        }
-
+        if (themeName === "dark" || themeName === "light") return themeName;
         return systemDark ? "dark" : "";
     }
 
@@ -100,37 +89,24 @@
             );
         };
 
-        if (typeof component.$watch !== "function") {
-            update();
-            return;
+        if (typeof component.$watch === "function") {
+            ["openModal", "filterOpen", "openAllApplications"].forEach(function (name) {
+                component.$watch(name, update);
+            });
         }
-
-        component.$watch("openModal", update);
-        component.$watch("filterOpen", update);
-        component.$watch("openAllApplications", update);
         update();
     }
 
     function installThemeChoiceClickHandler() {
-        if (window.__relevizAdminThemeChoiceHandlerInstalled) {
-            return;
-        }
-
+        if (window.__relevizAdminThemeChoiceHandlerInstalled) return;
         window.__relevizAdminThemeChoiceHandlerInstalled = true;
         var handleThemeChoice = function (event) {
             var target = event.target;
 
-            if (!target || typeof target.closest !== "function") {
-                return;
-            }
+            if (!target || typeof target.closest !== "function") return;
 
             var choice = target.closest("[data-admin-theme-choice]");
-
-            if (!choice) {
-                return;
-            }
-
-            window.switchTheme(choice.getAttribute("data-admin-theme-choice"));
+            if (choice) window.switchTheme(choice.getAttribute("data-admin-theme-choice"));
         };
 
         document.addEventListener("pointerdown", handleThemeChoice, true);

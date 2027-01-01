@@ -1,0 +1,90 @@
+/* Auth / narrow centered layouts */
+.auth-page {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 2rem var(--rv-page-gutter) 3rem;
+  flex: 1 0 auto;
+}
+
+.auth-panel {
+  width: 100%;
+  max-width: var(--rv-narrow-max-width);
+  background: var(--rv-surface-raised);
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius-lg);
+  padding: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.auth-panel h1 {
+  font-size: 1.5rem;
+  margin-bottom: 0.375rem;
+}
+
+.auth-panel > div > p:last-child,
+.auth-panel header p:last-child {
+  color: var(--bs-secondary-color);
+  margin-bottom: 0;
+}
+
+.auth-panel--wide {
+  max-width: 40rem;
+}
+
+@media (min-width: 768px) {
+  .auth-page {
+    padding-top: 3rem;
+  }
+}
+
+/* Status pages (not found, event unavailable) */
+.status-page {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 4rem var(--rv-page-gutter);
+  gap: 0.5rem;
+}
+
+.status-page-code {
+  color: var(--bs-secondary-color);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.status-page p {
+  color: var(--bs-secondary-color);
+  max-width: 44ch;
+}
+
+.status-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+/* Reading pages (privacy, terms) */
+.reading-content h2 {
+  font-size: 1.125rem;
+  margin-top: 1.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.reading-content section + section {
+  margin-top: 0.5rem;
+}
+
+.reading-content p,
+.reading-content li {
+  color: var(--bs-body-color);
+}

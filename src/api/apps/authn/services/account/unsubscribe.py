@@ -1,8 +1,4 @@
-"""
-Signed auto-login tokens for email unsubscribe / preference management.
-
-Follows the same pattern as event/services/ticket_assets.py.
-"""
+"""Signed auto-login tokens for email unsubscribe and preference management."""
 
 from hashlib import sha256
 

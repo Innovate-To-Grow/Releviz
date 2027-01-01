@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import LoadingState from "@/components/ui/LoadingState";
+import LoadingState from "@/components/feedback/LoadingState";
 
 export default function LegacyAuthRedirect({ destination, label }) {
   const router = useRouter();

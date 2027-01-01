@@ -1,0 +1,188 @@
+/* Header ------------------------------------------------------------------ */
+
+.app-header {
+  background: var(--rv-surface-raised);
+  border-bottom: 1px solid var(--bs-border-color);
+  min-height: var(--rv-header-height);
+  position: relative;
+  z-index: 20;
+}
+
+.app-header .navbar {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding-left: var(--rv-page-gutter);
+  padding-right: var(--rv-page-gutter);
+  min-height: var(--rv-header-height);
+  gap: 0.75rem;
+  flex-wrap: nowrap;
+}
+
+.app-header-identity {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.app-header-page-title {
+  color: var(--bs-secondary-color);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.app-header-divider {
+  width: 1px;
+  height: 1.5rem;
+  background: var(--bs-border-color);
+  flex: 0 0 auto;
+}
+
+.brand-home-link,
+.site-footer-brand,
+.auth-brand-link {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  text-decoration: none;
+  border-radius: var(--bs-border-radius-sm);
+}
+
+/* Headline links (event titles, panel titles) read as titles, not prose. */
+.title-link {
+  text-decoration: none;
+}
+
+.title-link:hover,
+.title-link:focus-visible {
+  text-decoration: underline;
+}
+
+.brand-logo {
+  display: block;
+  height: auto;
+  object-fit: contain;
+}
+
+.brand-logo--header {
+  width: 124px;
+}
+
+.brand-logo--event-header {
+  width: 112px;
+}
+
+.brand-logo--footer {
+  width: 104px;
+}
+
+.brand-logo--auth {
+  width: 160px;
+}
+
+@media (max-width: 575.98px) {
+  .brand-logo--header,
+  .brand-logo--event-header {
+    width: 104px;
+  }
+
+  .app-header-page-title {
+    display: none;
+  }
+}
+
+/* Account menu (dropdown positioned without Popper) */
+
+.account-menu {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.account-menu .dropdown-menu {
+  position: absolute;
+  top: calc(100% + 0.375rem);
+  right: 0;
+  left: auto;
+  min-width: 13rem;
+  box-shadow: var(--bs-box-shadow);
+}
+
+.account-menu-error {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.375rem);
+  width: min(20rem, 90vw);
+  z-index: 30;
+}
+
+.account-menu-trigger {
+  max-width: 14rem;
+}
+
+/* Only the display name truncates; the chevron must stay visible next to
+   it, so the label is a shrinkable flex row rather than a clipped block. */
+.account-menu-trigger .app-btn-label {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.account-menu-trigger__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Footer ------------------------------------------------------------------ */
+
+.site-footer {
+  background: var(--rv-surface-raised);
+  border-top: 1px solid var(--bs-border-color);
+  margin-top: auto;
+}
+
+.site-footer-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 1.25rem var(--rv-page-gutter);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.site-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.site-footer-links a {
+  color: var(--bs-secondary-color);
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.site-footer-links a:hover,
+.site-footer-links a:focus-visible {
+  color: var(--bs-link-hover-color);
+}
+
+.site-footer-release {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--bs-secondary-color);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}

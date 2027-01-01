@@ -1,6 +1,6 @@
 import Link from "next/link";
-import AppHeader from "@/components/ui/AppHeader";
-import PageHeader from "@/components/ui/PageHeader";
+import AppHeader from "@/components/layout/AppHeader";
+import PageHeader from "@/components/layout/PageHeader";
 
 export const metadata = {
   title: "Privacy | Releviz",
